@@ -18,6 +18,10 @@
 **"스프링이 왜 필요한가?"**를 직접 느끼게 하려는 거예요.
 등장인물은 세 명이에요. 차를 파는 **판매상**(`OrderManager`), 차를 만드는 **제조사**(`HyundaiMaker`, `KiaMaker`), 그리고 오가는 **돈**(`Money`)과 **차**(`Car`)예요.
 
+![그림 1. DI 3단계 한눈에 보기](img/01-di-3steps.svg)
+
+그림에서 **`new`를 누가 하는지**를 보세요. 1단계는 판매상이 직접, 2단계는 main이, 3단계는 스프링 컨테이너가 해요. 이 주인이 바뀌는 흐름이 바로 IoC예요.
+
 ### 1-1. 1단계 basic: 판매상이 제조사를 직접 고른다
 
 먼저 아래 코드가 무슨 일을 하는지 볼게요.
@@ -177,6 +181,10 @@ orderManager.order();
 3. `getBean("orderManager", OrderManager.class)`: 기본 빈 이름 `orderManager`로 판매상을 꺼내요.
 4. 이제 우리 코드 어디에도 `new HyundaiMaker()`가 없어요. **만들고 연결하는 일을 스프링이 다 했어요.**
 
+![그림 2. 컨테이너가 빈을 만들고 꺼내 주는 과정](img/02-container-scan.svg)
+
+그림에서 ②의 **"→ 빈 등록 / → 무시"**를 보세요. 어노테이션이 붙은 클래스만 창고(컨테이너)에 들어가고, ③에서는 `new` 없이 이름으로 꺼내 써요.
+
 이렇게 객체를 만들고 연결하는 **주도권(제어권)이 개발자 코드에서 스프링 컨테이너로 넘어간 것**을 **IoC(Inversion of Control, 제어의 역전)**라고 해요.
 비유하자면 내가 장 봐서 요리하던 것(직접 `new`)에서 **식당에 주문만 하는 것**(필요하다고 선언만)으로 바뀐 거예요.
 IoC는 "제어권이 넘어갔다"는 큰 개념이고, DI는 그걸 실현하는 구체적인 방법(넣어 주기)이에요.
@@ -261,6 +269,10 @@ FK는 **"나는 저 테이블의 몇 번 줄과 연결돼 있어"라고 적어 �
 중요한 점은 꼬리표가 **답변 쪽**에 붙는다는 거예요. 질문 한 줄에 답변 번호 100개를 적을 수는 없지만, 답변 한 줄에 질문 번호 하나는 적을 수 있으니까요.
 그래서 FK(`question_id`)는 **answer 테이블**에 생겨요.
 
+![그림 3. 테이블 3개와 FK 관계](img/03-tables-fk.svg)
+
+그림에서 **주황색 FK 열**과 화살표 방향을 보세요. 화살표는 모두 "N쪽 → 1쪽"으로 향하고, FK는 항상 N쪽(answer, question) 테이블에 있어요.
+
 아래 두 코드는 이 관계를 양쪽 엔티티에 적은 거예요. 먼저 답변 쪽이에요. "답변 여러 개가 질문 하나에 속한다"를 표현해요.
 
 ```java
@@ -295,6 +307,10 @@ public class Question extends BaseEntity {
 4. `orphanRemoval = true`: 부모와 연결이 끊긴 자식, 즉 **고아 객체를 자동으로 삭제**해요. 3번과 합치면 **질문을 삭제할 때 달린 답변도 함께 삭제**돼요. 이게 없으면 답변이 FK로 질문을 붙잡고 있어서 질문 삭제가 DB 제약 에러로 막혀요.
 5. `@JoinColumn(name="member_id", nullable = false)`: 작성자 FK 열의 이름을 `member_id`로 정하고, 비어 있으면 안 된다고 지정해요. `Answer.question`처럼 `@JoinColumn`을 안 쓰면 이름이 기본 규칙(필드명_id → `question_id`)으로 정해져요.
 
+![그림 4. cascade + orphanRemoval로 질문 삭제하기](img/04-cascade-delete.svg)
+
+그림에서 **SQL 실행 순서**를 보세요. 답변(자식)이 먼저 지워지고 질문(부모)이 마지막에 지워져요. 순서가 거꾸로면 답변의 FK가 질문을 붙잡고 있어서 에러가 나요.
+
 **`fetch = FetchType.LAZY`는 왜 붙일까요?**
 **LAZY(지연 로딩)**는 연관된 객체를 **실제로 사용할 때** DB에서 가져오는 방식이에요.
 질문을 조회하면 작성자(`author`)나 답변 목록은 일단 **프록시**로 채워 둬요. 프록시는 진짜 객체인 척하는 **빈 껍데기 대리인**이에요.
@@ -302,6 +318,10 @@ public class Question extends BaseEntity {
 비유하자면 **택배 송장만 먼저 받고, 상자는 열어 볼 때 가져오는 것**이에요.
 반대 개념인 **EAGER(즉시 로딩)**는 질문을 조회할 때 연관 객체까지 한 번에 가져와요. 안 쓰는 데이터까지 매번 끌고 오게 되죠.
 참고로 `@ManyToOne`은 기본값이 EAGER라서 교수님이 LAZY를 직접 지정하셨어요. `@OneToMany`는 원래 기본값이 LAZY예요.
+
+![그림 5. LAZY 로딩과 프록시](img/05-lazy-proxy.svg)
+
+그림에서 **SQL이 몇 번 나가는지**를 보세요. `findById`에서 한 번, `getSubject()`에서는 0번, 작성자 이름을 실제로 꺼내는 순간에 한 번 더 나가요. 그 전까지 author 자리에는 빈 껍데기(프록시)만 있어요.
 
 **`@ToString(exclude = "answerList")`는 왜 있을까요?**
 Lombok의 `@ToString`은 모든 필드를 문자열로 이어 붙여요.
@@ -512,6 +532,10 @@ public String createQeustion(@Valid QuestionDto questionDto, BindingResult bindi
 리다이렉트하면 마지막 요청이 GET이라 새로고침해도 목록만 다시 보여요.
 이 패턴을 **PRG(Post → Redirect → Get)**라고 해요.
 
+![그림 6. 화면 이름 반환 vs redirect](img/06-view-vs-redirect.svg)
+
+그림에서 B의 **③ 302 응답** 상자를 보세요. 서버는 화면을 주지 않고 "이 주소로 다시 가"라고만 해요. 그래서 브라우저가 ④에서 GET을 한 번 더 보내고, 마지막 요청이 GET이라 F5를 눌러도 안전해요.
+
 ### 7-3. 주소의 값 받기: `@PathVariable` vs `@RequestParam`
 
 주소로 값을 넘기는 방법은 두 가지예요.
@@ -595,6 +619,10 @@ public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model mod
 1. `layout:decorate="~{layouts/layout}"`: **"`layouts/layout.html`을 틀로 써서 나를 꾸며 줘"**라는 뜻이에요.
 2. `layout:fragment="content"`: 이 `<div>`가 틀의 **content 빈자리에 끼워질** 내용이에요. 이름이 틀과 같아야 맞물려요.
 3. 결과적으로 브라우저에는 "공통 헤더 + 질문 리스트 본문 + 공통 푸터"가 합쳐진 한 페이지가 가요.
+
+![그림 7. Thymeleaf 레이아웃 조립](img/07-thymeleaf-layout.svg)
+
+그림에서 가운데 주황 틀의 **점선 칸**을 보세요. list.html은 이 빈자리만 채우고, 헤더와 푸터는 `th:replace`가 조각 파일에서 가져와 끼워요. 오른쪽이 그렇게 조립된 결과예요.
 
 ### 8-2. 폼과 DTO 연결: `th:object`, `th:field`
 

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="470" viewBox="0 0 880 470" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="470" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 5. LAZY(지연 로딩): 송장만 먼저, 상자는 열 때 가져온다</text>
+
+  <!-- step 1 -->
+  <rect x="20" y="56" width="270" height="44" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="155" y="84" font-size="15" font-weight="bold" fill="#111827" text-anchor="middle">1. 질문 조회</text>
+  <text x="155" y="126" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">findById(3L)</text>
+  <rect x="20" y="140" width="270" height="56" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+  <text x="34" y="163" font-size="12" font-weight="bold" fill="#111827">SQL 실행</text>
+  <text x="34" y="185" font-size="12" font-family="Consolas, monospace" fill="#111827">select ... from question</text>
+  <rect x="20" y="210" width="270" height="150" rx="10" fill="#f9fafb" stroke="#9ca3af" stroke-width="2"/>
+  <text x="34" y="234" font-size="14" font-weight="bold" fill="#111827">Question 객체</text>
+  <text x="34" y="258" font-size="13" fill="#111827">subject, content: 진짜 값</text>
+  <rect x="34" y="270" width="242" height="36" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="5,4"/>
+  <text x="155" y="293" font-size="13" fill="#6b7280" text-anchor="middle">author = 프록시 (빈 껍데기)</text>
+  <text x="34" y="330" font-size="12" fill="#6b7280">id(=1)만 알고 이름 등은 아직 없음</text>
+  <text x="34" y="350" font-size="12" fill="#6b7280">answerList도 아직 안 불러옴</text>
+
+  <!-- step 2 -->
+  <rect x="305" y="56" width="270" height="44" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="440" y="84" font-size="15" font-weight="bold" fill="#111827" text-anchor="middle">2. 제목 꺼내기</text>
+  <text x="440" y="126" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">question.getSubject()</text>
+  <rect x="305" y="140" width="270" height="56" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="319" y="163" font-size="12" font-weight="bold" fill="#111827">SQL 없음</text>
+  <text x="319" y="185" font-size="12" fill="#111827">이미 1단계에서 가져온 값</text>
+  <rect x="305" y="210" width="270" height="150" rx="10" fill="#f9fafb" stroke="#9ca3af" stroke-width="2"/>
+  <text x="319" y="234" font-size="14" font-weight="bold" fill="#111827">Question 객체</text>
+  <text x="319" y="258" font-size="13" fill="#111827">subject → "스프링이 뭔가요?"</text>
+  <rect x="319" y="270" width="242" height="36" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="5,4"/>
+  <text x="440" y="293" font-size="13" fill="#6b7280" text-anchor="middle">author = 아직 빈 껍데기</text>
+
+  <!-- step 3 -->
+  <rect x="590" y="56" width="270" height="44" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="725" y="84" font-size="15" font-weight="bold" fill="#111827" text-anchor="middle">3. 작성자 이름 꺼내기</text>
+  <text x="725" y="126" font-size="12" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">getAuthor().getUsername()</text>
+  <rect x="590" y="140" width="270" height="56" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+  <text x="604" y="163" font-size="12" font-weight="bold" fill="#111827">이 순간 SQL 실행</text>
+  <text x="604" y="185" font-size="12" font-family="Consolas, monospace" fill="#111827">select ... from member</text>
+  <rect x="590" y="210" width="270" height="150" rx="10" fill="#f9fafb" stroke="#9ca3af" stroke-width="2"/>
+  <text x="604" y="234" font-size="14" font-weight="bold" fill="#111827">Question 객체</text>
+  <text x="604" y="258" font-size="13" fill="#111827">subject → "스프링이 뭔가요?"</text>
+  <rect x="604" y="270" width="242" height="36" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="725" y="293" font-size="13" fill="#111827" text-anchor="middle">author = 진짜 값 (hong)</text>
+  <text x="604" y="330" font-size="12" fill="#047857">처음 꺼내는 순간 채워짐</text>
+
+  <line x1="290" y1="285" x2="301" y2="285" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="575" y1="285" x2="586" y2="285" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- bottom -->
+  <rect x="20" y="378" width="415" height="78" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="36" y="402" font-size="14" font-weight="bold" fill="#111827">LAZY (교수님 코드)</text>
+  <text x="36" y="426" font-size="13" fill="#111827">쓸 때만 조회 → 안 쓰는 데이터는 안 가져옴</text>
+  <text x="36" y="446" font-size="12" font-family="Consolas, monospace" fill="#6b7280">@ManyToOne(fetch = FetchType.LAZY)</text>
+
+  <rect x="445" y="378" width="415" height="78" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+  <text x="461" y="402" font-size="14" font-weight="bold" fill="#111827">EAGER (즉시 로딩)</text>
+  <text x="461" y="426" font-size="13" fill="#111827">1단계에서 작성자까지 한 번에 조회</text>
+  <text x="461" y="446" font-size="12" fill="#6b7280">@ManyToOne의 기본값 → 그래서 LAZY를 직접 지정</text>
+</svg>

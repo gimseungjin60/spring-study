@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="520" viewBox="0 0 880 520" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="520" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 6. 화면 이름 반환 vs redirect: 요청이 몇 번 오가나?</text>
+
+  <!-- A -->
+  <text x="20" y="66" font-size="15" font-weight="bold" fill="#2563eb">A.  return "question/list"  → 서버가 바로 화면을 그림 (요청 1번)</text>
+  <g font-size="13" fill="#111827">
+    <rect x="20" y="80" width="190" height="64" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="115" y="104" font-weight="bold" text-anchor="middle">브라우저</text>
+    <text x="115" y="128" font-family="Consolas, monospace" text-anchor="middle">GET /question/list</text>
+    <rect x="235" y="80" width="190" height="64" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="330" y="104" font-weight="bold" text-anchor="middle">Controller</text>
+    <text x="330" y="128" font-family="Consolas, monospace" text-anchor="middle">"question/list"</text>
+    <rect x="450" y="80" width="190" height="64" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="545" y="104" font-weight="bold" text-anchor="middle">Thymeleaf</text>
+    <text x="545" y="128" text-anchor="middle">list.html 로 HTML 생성</text>
+    <rect x="665" y="80" width="195" height="64" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="762" y="104" font-weight="bold" text-anchor="middle">200 OK + HTML</text>
+    <text x="762" y="128" text-anchor="middle">화면 표시</text>
+  </g>
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="210" y1="112" x2="231" y2="112"/>
+    <line x1="425" y1="112" x2="446" y2="112"/>
+    <line x1="640" y1="112" x2="661" y2="112"/>
+  </g>
+
+  <!-- B -->
+  <text x="20" y="190" font-size="15" font-weight="bold" fill="#059669">B.  return "redirect:/question/list"  → 브라우저에게 다시 요청하라고 지시 (요청 2번)</text>
+  <g font-size="13" fill="#111827">
+    <rect x="20" y="204" width="260" height="64" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="150" y="228" font-weight="bold" text-anchor="middle">① 브라우저</text>
+    <text x="150" y="252" font-family="Consolas, monospace" text-anchor="middle">POST /question/create</text>
+    <rect x="310" y="204" width="260" height="64" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="440" y="228" font-weight="bold" text-anchor="middle">② Controller</text>
+    <text x="440" y="252" text-anchor="middle">질문 저장 후 redirect: 반환</text>
+    <rect x="600" y="204" width="260" height="64" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="730" y="228" font-weight="bold" text-anchor="middle">③ 302 응답 (화면 없음)</text>
+    <text x="730" y="252" font-family="Consolas, monospace" text-anchor="middle">Location: /question/list</text>
+
+    <rect x="20" y="310" width="260" height="64" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="150" y="334" font-weight="bold" text-anchor="middle">④ 브라우저가 스스로 다시 요청</text>
+    <text x="150" y="358" font-family="Consolas, monospace" text-anchor="middle">GET /question/list</text>
+    <rect x="310" y="310" width="260" height="64" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="440" y="334" font-weight="bold" text-anchor="middle">⑤ Controller (list)</text>
+    <text x="440" y="358" text-anchor="middle">목록 조회 → list.html</text>
+    <rect x="600" y="310" width="260" height="64" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="730" y="334" font-weight="bold" text-anchor="middle">⑥ 200 OK + 목록 HTML</text>
+    <text x="730" y="358" text-anchor="middle">주소창: /question/list</text>
+  </g>
+  <g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)">
+    <line x1="280" y1="236" x2="306" y2="236"/>
+    <line x1="570" y1="236" x2="596" y2="236"/>
+    <polyline points="730,268 730,290 150,290 150,306"/>
+    <line x1="280" y1="342" x2="306" y2="342"/>
+    <line x1="570" y1="342" x2="596" y2="342"/>
+  </g>
+
+  <!-- notes -->
+  <rect x="20" y="396" width="840" height="52" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="36" y="427" font-size="13" fill="#111827">B에서 마지막 요청은 GET → F5(새로고침)를 눌러도 목록만 다시 조회, 질문이 중복 등록되지 않음 = PRG 패턴</text>
+  <rect x="20" y="458" width="840" height="52" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+  <text x="36" y="489" font-size="13" fill="#111827">등록 후 redirect 없이 화면을 바로 그리면 마지막 요청이 POST로 남음 → F5를 누르면 같은 질문이 또 등록될 수 있음</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="490" viewBox="0 0 880 490" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="490" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 2. 컨테이너가 빈을 만들고 꺼내 주는 과정</text>
+
+  <!-- 1 -->
+  <rect x="20" y="52" width="840" height="62" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="36" y="76" font-size="14" font-weight="bold" fill="#111827">① 컨테이너 켜기</text>
+  <text x="36" y="101" font-size="13" font-family="Consolas, monospace" fill="#111827">new ClassPathXmlApplicationContext("car-config.xml")</text>
+  <text x="440" y="101" font-size="13" fill="#047857">→ XML을 읽고 component-scan 실행</text>
+  <line x1="270" y1="114" x2="270" y2="140" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- 2 scan -->
+  <rect x="20" y="144" width="500" height="200" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="36" y="168" font-size="14" font-weight="bold" fill="#111827">② component-scan: 패키지 안 클래스를 하나씩 검사</text>
+  <text x="36" y="190" font-size="12" font-family="Consolas, monospace" fill="#6b7280">base-package = ...common.annotation.code</text>
+  <g font-size="13" font-family="Consolas, monospace" fill="#111827">
+    <text x="36" y="222">HyundaiMaker</text>
+    <text x="170" y="222">@Component("hyundai")</text>
+    <text x="36" y="254">KiaMaker</text>
+    <text x="170" y="254">@Component("kia")</text>
+    <text x="36" y="286">OrderManager</text>
+    <text x="170" y="286">@Service</text>
+    <text x="36" y="318" fill="#6b7280">Car, Money</text>
+    <text x="170" y="318" fill="#6b7280">(표시 없음)</text>
+  </g>
+  <g font-size="13" font-weight="bold">
+    <text x="390" y="222" fill="#047857">→ 빈 등록</text>
+    <text x="390" y="254" fill="#047857">→ 빈 등록</text>
+    <text x="390" y="286" fill="#047857">→ 빈 등록</text>
+    <text x="390" y="318" fill="#6b7280">→ 무시</text>
+  </g>
+  <line x1="520" y1="244" x2="556" y2="244" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- container -->
+  <rect x="560" y="144" width="300" height="200" rx="12" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+  <text x="710" y="168" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">스프링 컨테이너 (빈 창고)</text>
+  <rect x="580" y="184" width="120" height="34" rx="17" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="640" y="206" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">hyundai</text>
+  <rect x="720" y="184" width="120" height="34" rx="17" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="780" y="206" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">kia</text>
+  <rect x="580" y="232" width="260" height="34" rx="17" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="710" y="254" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">orderManager</text>
+  <text x="576" y="294" font-size="12" fill="#111827">이름 없는 @Service → 첫 글자 소문자</text>
+  <text x="576" y="318" font-size="12" fill="#111827">@Autowired 자리에 hyundai를 넣어 둠</text>
+  <line x1="710" y1="344" x2="710" y2="376" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- 3 getBean -->
+  <rect x="20" y="380" width="840" height="62" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="36" y="404" font-size="14" font-weight="bold" fill="#111827">③ 이름으로 꺼내 쓰기</text>
+  <text x="36" y="429" font-size="13" font-family="Consolas, monospace" fill="#111827">context.getBean("orderManager", OrderManager.class).order();</text>
+
+  <text x="440" y="470" font-size="13" fill="#6b7280" text-anchor="middle">SBB 프로젝트는 XML 없이 @SpringBootApplication 이 있는 패키지 아래를 자동으로 스캔해요</text>
+</svg>

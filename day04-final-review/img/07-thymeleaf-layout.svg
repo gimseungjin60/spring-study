@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="470" viewBox="0 0 880 470" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="470" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 7. Thymeleaf 레이아웃 조립: 틀 하나에 조각을 끼운다</text>
+
+  <text x="135" y="62" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="middle">조각 파일들</text>
+  <text x="445" y="62" font-size="14" font-weight="bold" fill="#b45309" text-anchor="middle">틀: layouts/layout.html</text>
+  <text x="755" y="62" font-size="14" font-weight="bold" fill="#059669" text-anchor="middle">브라우저가 받는 결과</text>
+
+  <!-- left pieces -->
+  <rect x="20" y="78" width="230" height="84" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="34" y="100" font-size="13" font-family="Consolas, monospace" font-weight="bold" fill="#111827">fragments/header.html</text>
+  <text x="34" y="124" font-size="12" font-family="Consolas, monospace" fill="#1d4ed8">th:fragment="header"</text>
+  <text x="34" y="148" font-size="12" fill="#6b7280">메뉴(내비게이션 바)</text>
+
+  <rect x="20" y="186" width="230" height="122" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="34" y="208" font-size="13" font-family="Consolas, monospace" font-weight="bold" fill="#111827">question/list.html</text>
+  <text x="34" y="232" font-size="12" font-family="Consolas, monospace" fill="#047857">layout:decorate=</text>
+  <text x="34" y="250" font-size="12" font-family="Consolas, monospace" fill="#047857">  "~{layouts/layout}"</text>
+  <text x="34" y="274" font-size="12" font-family="Consolas, monospace" fill="#047857">layout:fragment="content"</text>
+  <text x="34" y="297" font-size="12" fill="#6b7280">질문 리스트 본문만 작성</text>
+
+  <rect x="20" y="328" width="230" height="84" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="34" y="350" font-size="13" font-family="Consolas, monospace" font-weight="bold" fill="#111827">fragments/footer.html</text>
+  <text x="34" y="374" font-size="12" font-family="Consolas, monospace" fill="#1d4ed8">th:fragment="footer"</text>
+  <text x="34" y="398" font-size="12" fill="#6b7280">공통 하단</text>
+
+  <!-- middle layout -->
+  <rect x="295" y="74" width="300" height="350" rx="12" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="310" y="88" width="270" height="34" rx="6" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="445" y="110" font-size="12" fill="#111827" text-anchor="middle">head: 공통 CSS (bootstrap)</text>
+  <rect x="310" y="134" width="270" height="54" rx="6" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="322" y="155" font-size="12" font-family="Consolas, monospace" fill="#111827">&lt;header th:replace=</text>
+  <text x="322" y="177" font-size="12" font-family="Consolas, monospace" fill="#111827">  "~{fragments/header::header}"&gt;</text>
+  <rect x="310" y="200" width="270" height="90" rx="6" fill="#ffffff" stroke="#10b981" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="322" y="222" font-size="12" font-family="Consolas, monospace" fill="#111827">&lt;main layout:fragment="content"&gt;</text>
+  <text x="445" y="252" font-size="13" fill="#047857" text-anchor="middle">빈자리: 각 페이지 본문이</text>
+  <text x="445" y="272" font-size="13" fill="#047857" text-anchor="middle">여기에 들어옴</text>
+  <rect x="310" y="302" width="270" height="54" rx="6" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="322" y="323" font-size="12" font-family="Consolas, monospace" fill="#111827">&lt;footer th:replace=</text>
+  <text x="322" y="345" font-size="12" font-family="Consolas, monospace" fill="#111827">  "~{fragments/footer::footer}"&gt;</text>
+  <rect x="310" y="368" width="270" height="40" rx="6" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="322" y="393" font-size="12" font-family="Consolas, monospace" fill="#111827">layout:fragment="script"</text>
+
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="250" y1="120" x2="306" y2="158"/>
+    <line x1="250" y1="241" x2="306" y2="245"/>
+    <line x1="250" y1="370" x2="306" y2="332"/>
+    <line x1="595" y1="249" x2="636" y2="249"/>
+  </g>
+
+  <!-- right result -->
+  <rect x="640" y="74" width="220" height="350" rx="12" fill="#ffffff" stroke="#10b981" stroke-width="2"/>
+  <rect x="652" y="88" width="196" height="40" rx="4" fill="#212529"/>
+  <text x="750" y="113" font-size="13" fill="#ffffff" text-anchor="middle">A반 SBB  질문 목록 ...</text>
+  <text x="664" y="160" font-size="14" font-weight="bold" fill="#111827">질문 리스트</text>
+  <g fill="#e5e7eb">
+    <rect x="664" y="174" width="172" height="16" rx="3"/>
+    <rect x="664" y="198" width="172" height="16" rx="3"/>
+    <rect x="664" y="222" width="172" height="16" rx="3"/>
+    <rect x="664" y="246" width="172" height="16" rx="3"/>
+    <rect x="664" y="270" width="172" height="16" rx="3"/>
+  </g>
+  <text x="750" y="316" font-size="12" fill="#6b7280" text-anchor="middle">1  2  3  ...  다음</text>
+  <rect x="652" y="370" width="196" height="40" rx="4" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="750" y="395" font-size="13" fill="#6b7280" text-anchor="middle">footer</text>
+
+  <text x="440" y="452" font-size="13" fill="#6b7280" text-anchor="middle">정의는 th:fragment, 가져다 끼우기는 th:replace / 틀 사용 선언은 layout:decorate, 본문 자리는 layout:fragment</text>
+</svg>

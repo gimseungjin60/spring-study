@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="470" viewBox="0 0 880 470" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="470" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 1. DI 3단계 한눈에 보기: 누가 제조사를 만들어 넣어 주나?</text>
+
+  <!-- column 1: basic -->
+  <rect x="20" y="56" width="270" height="52" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+  <text x="155" y="78" font-size="16" font-weight="bold" fill="#111827" text-anchor="middle">1단계 basic</text>
+  <text x="155" y="99" font-size="13" fill="#111827" text-anchor="middle">판매상이 제조사를 직접 new</text>
+
+  <rect x="40" y="130" width="230" height="60" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="155" y="154" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">OrderManager (판매상)</text>
+  <text x="155" y="177" font-size="13" font-family="Consolas, monospace" fill="#b91c1c" text-anchor="middle">maker = new KiaMaker();</text>
+  <line x1="90" y1="190" x2="90" y2="246" stroke="#ef4444" stroke-width="2" marker-end="url(#a)"/>
+  <text x="100" y="224" font-size="13" fill="#b91c1c">직접 생성</text>
+  <rect x="40" y="250" width="100" height="46" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="90" y="279" font-size="13" fill="#111827" text-anchor="middle">KiaMaker</text>
+  <rect x="150" y="250" width="125" height="46" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="5,4"/>
+  <text x="212" y="270" font-size="12" fill="#6b7280" text-anchor="middle">HyundaiMaker</text>
+  <text x="212" y="287" font-size="12" fill="#6b7280" text-anchor="middle">(쓰려면 코드 수정)</text>
+
+  <rect x="20" y="340" width="270" height="110" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+  <text x="36" y="366" font-size="14" font-weight="bold" fill="#111827">현대차로 바꾸려면?</text>
+  <text x="36" y="390" font-size="13" fill="#111827">OrderManager 코드를 고쳐야 함</text>
+  <text x="36" y="414" font-size="13" font-weight="bold" fill="#b91c1c">= 강한 결합</text>
+  <text x="36" y="436" font-size="13" fill="#6b7280">(벽에 납땜된 전구)</text>
+
+  <!-- column 2: interfaces -->
+  <rect x="305" y="56" width="270" height="52" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="440" y="78" font-size="16" font-weight="bold" fill="#111827" text-anchor="middle">2단계 interfaces</text>
+  <text x="440" y="99" font-size="13" fill="#111827" text-anchor="middle">main이 만들어서 넣어 줌</text>
+
+  <rect x="325" y="130" width="230" height="60" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+  <text x="440" y="154" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">main (조립 담당)</text>
+  <text x="440" y="177" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">new HyundaiMaker()</text>
+  <line x1="380" y1="190" x2="380" y2="246" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="390" y="224" font-size="13" fill="#047857">생성자로 넣어 줌 (DI)</text>
+  <rect x="325" y="250" width="230" height="60" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="440" y="274" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">OrderManager</text>
+  <text x="440" y="297" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">CarMaker maker</text>
+  <text x="440" y="328" font-size="12" fill="#6b7280" text-anchor="middle">CarMaker = 인터페이스 (현대·기아 모두 구현)</text>
+
+  <rect x="305" y="340" width="270" height="110" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="321" y="366" font-size="14" font-weight="bold" fill="#111827">기아로 바꾸려면?</text>
+  <text x="321" y="390" font-size="13" fill="#111827">main 한 줄만 고치면 됨</text>
+  <text x="321" y="414" font-size="13" font-weight="bold" fill="#1d4ed8">= DI (의존성 주입)</text>
+  <text x="321" y="436" font-size="13" fill="#6b7280">(콘센트에 꽂는 전구)</text>
+
+  <!-- column 3: annotation -->
+  <rect x="590" y="56" width="270" height="52" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="725" y="78" font-size="16" font-weight="bold" fill="#111827" text-anchor="middle">3단계 annotation</text>
+  <text x="725" y="99" font-size="13" fill="#111827" text-anchor="middle">스프링 컨테이너가 만들고 연결</text>
+
+  <rect x="600" y="122" width="250" height="200" rx="12" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+  <text x="725" y="144" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">스프링 컨테이너 (빈 창고)</text>
+  <rect x="615" y="158" width="105" height="36" rx="18" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="667" y="181" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">hyundai</text>
+  <rect x="730" y="158" width="105" height="36" rx="18" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+  <text x="782" y="181" font-size="13" font-family="Consolas, monospace" fill="#6b7280" text-anchor="middle">kia</text>
+  <line x1="667" y1="194" x2="667" y2="256" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="675" y="230" font-size="12" font-family="Consolas, monospace" fill="#047857">@Qualifier("hyundai")</text>
+  <rect x="615" y="260" width="220" height="40" rx="20" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="725" y="285" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">orderManager</text>
+
+  <rect x="590" y="340" width="270" height="110" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="606" y="366" font-size="14" font-weight="bold" fill="#111827">우리 코드에 new가 없음</text>
+  <text x="606" y="390" font-size="13" fill="#111827">만들기·연결은 컨테이너가 담당</text>
+  <text x="606" y="414" font-size="13" font-weight="bold" fill="#047857">= IoC (제어의 역전)</text>
+  <text x="606" y="436" font-size="13" fill="#6b7280">(장 보기 대신 식당에 주문)</text>
+</svg>

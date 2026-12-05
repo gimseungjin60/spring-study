@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="500" viewBox="0 0 880 500" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="b" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+    <marker id="p" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+    <marker id="t" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/></marker>
+  </defs>
+  <rect width="880" height="500" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 3. 세 테이블과 외래키(FK): 꼬리표는 "여러 개" 쪽에 붙는다</text>
+
+  <g font-size="12" fill="#111827">
+    <!-- member: x=10 w=240 (id 40 | username 200) -->
+    <rect x="10" y="60" width="240" height="32" fill="#e5e7eb" stroke="#6b7280"/>
+    <text x="130" y="81" font-size="14" font-weight="bold" text-anchor="middle">member</text>
+    <rect x="10" y="92" width="40" height="30" fill="#eef5ff" stroke="#6b7280"/>
+    <rect x="50" y="92" width="200" height="30" fill="#f9fafb" stroke="#6b7280"/>
+    <text x="30" y="112" font-weight="bold" text-anchor="middle">id</text>
+    <text x="150" y="112" text-anchor="middle">username</text>
+    <rect x="10" y="122" width="40" height="90" fill="#ffffff" stroke="#6b7280"/>
+    <rect x="50" y="122" width="200" height="90" fill="#ffffff" stroke="#6b7280"/>
+    <text x="30" y="142" text-anchor="middle">1</text><text x="150" y="142" text-anchor="middle">hong</text>
+    <text x="30" y="172" text-anchor="middle">2</text><text x="150" y="172" text-anchor="middle">kim</text>
+    <text x="30" y="202" text-anchor="middle">3</text><text x="150" y="202" text-anchor="middle">lee</text>
+
+    <!-- question: x=280 w=280 (id 35 | subject 140 | member_id 105) -->
+    <rect x="280" y="60" width="280" height="32" fill="#e5e7eb" stroke="#6b7280"/>
+    <text x="420" y="81" font-size="14" font-weight="bold" text-anchor="middle">question</text>
+    <rect x="280" y="92" width="35" height="30" fill="#eef5ff" stroke="#6b7280"/>
+    <rect x="315" y="92" width="140" height="30" fill="#f9fafb" stroke="#6b7280"/>
+    <rect x="455" y="92" width="105" height="30" fill="#fff7e6" stroke="#6b7280"/>
+    <text x="297" y="112" font-weight="bold" text-anchor="middle">id</text>
+    <text x="385" y="112" text-anchor="middle">subject</text>
+    <text x="507" y="112" font-weight="bold" text-anchor="middle">member_id (FK)</text>
+    <rect x="280" y="122" width="35" height="90" fill="#ffffff" stroke="#6b7280"/>
+    <rect x="315" y="122" width="140" height="90" fill="#ffffff" stroke="#6b7280"/>
+    <rect x="455" y="122" width="105" height="90" fill="#fffbeb" stroke="#6b7280"/>
+    <text x="297" y="142" text-anchor="middle">3</text><text x="385" y="142" text-anchor="middle">스프링이 뭔가요?</text><text x="507" y="142" text-anchor="middle">1</text>
+    <text x="297" y="172" text-anchor="middle">4</text><text x="385" y="172" text-anchor="middle">JPA 질문</text><text x="507" y="172" text-anchor="middle">2</text>
+    <text x="297" y="202" text-anchor="middle">5</text><text x="385" y="202" text-anchor="middle">페이징 질문</text><text x="507" y="202" text-anchor="middle">1</text>
+
+    <!-- answer: x=600 w=270 (id 30 | content 95 | question_id 80 | member_id 65) -->
+    <rect x="600" y="60" width="270" height="32" fill="#e5e7eb" stroke="#6b7280"/>
+    <text x="735" y="81" font-size="14" font-weight="bold" text-anchor="middle">answer</text>
+    <rect x="600" y="92" width="30" height="30" fill="#eef5ff" stroke="#6b7280"/>
+    <rect x="630" y="92" width="95" height="30" fill="#f9fafb" stroke="#6b7280"/>
+    <rect x="725" y="92" width="80" height="30" fill="#fff7e6" stroke="#6b7280"/>
+    <rect x="805" y="92" width="65" height="30" fill="#fff7e6" stroke="#6b7280"/>
+    <text x="615" y="112" font-weight="bold" text-anchor="middle">id</text>
+    <text x="677" y="112" text-anchor="middle">content</text>
+    <text x="765" y="112" font-size="11" font-weight="bold" text-anchor="middle">question_id</text>
+    <text x="837" y="112" font-size="11" font-weight="bold" text-anchor="middle">member_id</text>
+    <rect x="600" y="122" width="30" height="90" fill="#ffffff" stroke="#6b7280"/>
+    <rect x="630" y="122" width="95" height="90" fill="#ffffff" stroke="#6b7280"/>
+    <rect x="725" y="122" width="80" height="90" fill="#fffbeb" stroke="#6b7280"/>
+    <rect x="805" y="122" width="65" height="90" fill="#fffbeb" stroke="#6b7280"/>
+    <text x="615" y="142" text-anchor="middle">10</text><text x="677" y="142" text-anchor="middle">답변 A</text><text x="765" y="142" text-anchor="middle" font-weight="bold" fill="#2563eb">3</text><text x="837" y="142" text-anchor="middle">2</text>
+    <text x="615" y="172" text-anchor="middle">11</text><text x="677" y="172" text-anchor="middle">답변 B</text><text x="765" y="172" text-anchor="middle" font-weight="bold" fill="#2563eb">3</text><text x="837" y="172" text-anchor="middle">3</text>
+    <text x="615" y="202" text-anchor="middle">12</text><text x="677" y="202" text-anchor="middle">답변 C</text><text x="765" y="202" text-anchor="middle">4</text><text x="837" y="202" text-anchor="middle">2</text>
+  </g>
+
+  <!-- arrows -->
+  <polyline points="765,214 765,246 297,246 297,218" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#b)"/>
+  <polyline points="507,214 507,270 42,270 42,218" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#p)"/>
+  <polyline points="837,214 837,294 22,294 22,218" fill="none" stroke="#0d9488" stroke-width="2.5" marker-end="url(#t)"/>
+
+  <!-- legend -->
+  <g font-size="13" fill="#111827">
+    <line x1="30" y1="327" x2="60" y2="327" stroke="#2563eb" stroke-width="3"/>
+    <text x="70" y="332">answer.question_id → question.id : 답변 10, 11은 3번 질문의 답변 (질문 1 : 답변 N)</text>
+    <line x1="30" y1="351" x2="60" y2="351" stroke="#7c3aed" stroke-width="3"/>
+    <text x="70" y="356">question.member_id → member.id : 질문 작성자 (@JoinColumn(name="member_id"))</text>
+    <line x1="30" y1="375" x2="60" y2="375" stroke="#0d9488" stroke-width="3"/>
+    <text x="70" y="380">answer.member_id → member.id : 답변 작성자</text>
+  </g>
+
+  <rect x="20" y="398" width="415" height="88" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="36" y="422" font-size="14" font-weight="bold" fill="#111827">연관관계의 주인 = Answer.question</text>
+  <text x="36" y="446" font-size="13" fill="#111827">@ManyToOne, FK(question_id)를 실제로 가진 쪽</text>
+  <text x="36" y="470" font-size="13" fill="#111827">이 필드를 바꿔야 DB의 FK 값이 바뀐다</text>
+
+  <rect x="445" y="398" width="415" height="88" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+  <text x="461" y="422" font-size="14" font-weight="bold" fill="#111827">Question.answerList = 주인 아님</text>
+  <text x="461" y="446" font-size="13" font-family="Consolas, monospace" fill="#111827">@OneToMany(mappedBy = "question")</text>
+  <text x="461" y="470" font-size="13" fill="#111827">question 테이블에 열이 없는, 조회용 거울</text>
+</svg>
