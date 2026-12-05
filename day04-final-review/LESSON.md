@@ -679,39 +679,91 @@ public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model mod
 
 ## 10. 시험 직전 요약
 
-**DI / IoC**
-- basic: `new KiaMaker()`를 직접 → **강한 결합** (바꾸려면 판매상 코드 수정)
-- interfaces: `CarMaker` 인터페이스 + 생성자/세터로 받기 → **DI (의존성 주입)**
-- annotation: `@Component("hyundai")`, `@Service`, `@Autowired` + XML `<context:component-scan>` → 스프링이 만들고 연결 = **IoC**
-- `@Autowired`는 **타입**으로 찾고, 같은 타입 빈이 2개면 **`@Qualifier("이름")`** 또는 `@Named`로 지정 (안 하면 에러)
-- 기본 빈 이름 = 클래스명 첫 글자 소문자 (`orderManager`)
-- `@RequiredArgsConstructor` + `private final` = **생성자 주입** (권장)
+> **한 줄 핵심:** 객체는 스프링이 만들고 넣어 주고(IoC/DI), 테이블은 엔티티로 다루고(JPA), 화면은 Thymeleaf 틀에 조각을 끼워 만든다.
 
-**JPA 엔티티 · 연관관계**
-- `@Entity`, `@Id`, `@GeneratedValue(IDENTITY)` = DB auto_increment
-- `@Column(length=100, nullable=false)`, `columnDefinition="TEXT"`
-- FK(`question_id`)는 **answer 테이블** → 주인은 **Answer(`@ManyToOne`)**, `mappedBy`는 주인 아닌 쪽(`Question.answerList`)
-- `cascade = ALL`(REMOVE 포함) → 질문을 삭제하면 답변도 삭제 / `orphanRemoval = true` → `answerList`에서 뺀 답변도 삭제
-- `LAZY` = 실제로 쓸 때 조회 (프록시). `@ManyToOne` 기본은 EAGER
-- `@ToString(exclude = "answerList")` = 양방향 **무한 호출(StackOverflowError) 방지**
-- Lombok: `@Getter`/`@Setter`, `@NoArgsConstructor`(JPA에 필요한 기본 생성자), `@Builder`(`builder()...build()`), `@Data`(DTO용 묶음)
+#### ① DI 3단계
 
-**Repository**
-- `JpaRepository<엔티티, PK타입>` → `save`/`findAll`/`findById`/`count`/`delete` 기본 제공
-- 쿼리 메서드: `findBySubjectAndContent` → `where subject=? and content=?`
-- `Like`는 `%`를 직접: `findBySubjectLike("%SBB%")`
-- `findById` → **`Optional`** → `.orElseThrow(...)`
+| 단계 | 누가 new 하나? | 키워드 |
+|---|---|---|
+| basic | 판매상(OrderManager)이 직접 new KiaMaker() | **강한 결합** (바꾸려면 판매상 코드 수정) |
+| interfaces | main이 만들어 생성자/세터로 넣어 줌 (CarMaker 인터페이스) | **DI** (의존성 주입) |
+| annotation | 스프링 컨테이너 (@Component, @Service, @Autowired + component-scan) | **IoC** (제어의 역전) |
 
-**테스트 · 설정**
-- `@SpringBootTest` = 컨테이너를 띄워 `@Autowired`로 빈 받아 테스트. `assertEquals(기대, 실제)`
-- `ddl-auto`: `create`(지우고 생성) / `update`(반영, 데이터 유지) / `validate`(검사만) / `none`
-- `show-sql`(SQL 출력), `format_sql`(보기 좋게), 카멜→밑줄 네이밍, `open-in-view`(뷰까지 LAZY 조회 가능)
+| 무엇 | 답 |
+|---|---|
+| @Autowired가 찾는 기준 | **타입** → 여러 개면 변수 이름 → 그래도 모르면 @Qualifier("이름") / @Named |
+| 못 고르면 | NoUniqueBeanDefinitionException |
+| 기본 빈 이름 | 클래스명 첫 글자 소문자 (OrderManager → orderManager) |
+| @RequiredArgsConstructor + private final | 생성자 주입 (권장) |
 
-**컨트롤러 · Thymeleaf**
-- `@Controller` + `return "question/list"` → `templates/question/list.html`
-- `@RestController` = `@Controller` + `@ResponseBody` → 객체를 **JSON**으로
-- `redirect:` → 302, 브라우저가 새 GET 요청 (PRG, 새로고침 중복 방지)
-- 경로 값은 `@PathVariable`, `?page=` 값은 `@RequestParam`
-- `layout:decorate`(틀 사용 선언) / `layout:fragment`(빈자리에 끼울 내용)
-- `th:fragment`(조각 정의) / `th:replace="~{파일::조각}"`(조각으로 교체)
-- `th:object` + `th:field="*{필드}"` → id/name/value 자동 생성, `#fields.hasErrors`, `th:errors`
+#### ② JPA 엔티티와 Lombok
+
+| 어노테이션 | 뜻 |
+|---|---|
+| @Entity | 테이블과 연결되는 클래스 |
+| @Id + @GeneratedValue(IDENTITY) | 기본키, DB auto_increment |
+| @Column(length=100, nullable=false) | 길이 100, 필수 |
+| columnDefinition="TEXT" | 긴 글 |
+| @ToString(exclude="answerList") | 양방향 무한 호출(StackOverflowError) 방지 |
+| @Getter / @Setter | getter / setter 자동 생성 |
+| @NoArgsConstructor | 기본 생성자 (JPA에 필요) |
+| @Builder | builder()...build() 로 객체 생성 |
+| @Data | DTO용 묶음 |
+
+#### ③ 연관관계
+
+| 무엇 | 답 |
+|---|---|
+| FK(question_id)가 있는 테이블 | answer |
+| 연관관계의 주인 | Answer.question (@ManyToOne) |
+| mappedBy를 쓰는 쪽 | 주인이 **아닌** 쪽 = Question.answerList |
+| cascade = ALL | 질문을 삭제하면 답변도 삭제 (REMOVE 포함) |
+| orphanRemoval = true | answerList에서 **뺀** 답변도 삭제 |
+| LAZY | 실제로 쓸 때 조회 (그 전엔 프록시) |
+| @ManyToOne의 기본 fetch | EAGER (그래서 LAZY를 직접 지정) |
+
+#### ④ Repository
+
+| 무엇 | 답 |
+|---|---|
+| JpaRepository<엔티티, PK타입> | save · findAll · findById · count · delete 기본 제공 |
+| findBySubjectAndContent | where subject=? and content=? |
+| "SBB"가 **포함된** 제목 찾기 | findBySubjectLike("%SBB%") (% 를 직접) |
+| findById의 반환 | Optional → .orElseThrow(...) |
+
+#### ⑤ 테스트와 설정
+
+| 무엇 | 답 |
+|---|---|
+| @SpringBootTest | 컨테이너를 띄우고 @Autowired로 빈을 받아 테스트 |
+| assertEquals(기대값, 실제값) | 순서 주의 |
+| ddl-auto: create | 지우고 새로 생성 |
+| ddl-auto: update | 바뀐 것만 반영, 데이터 유지 |
+| ddl-auto: validate / none | 검사만 / 아무것도 안 함 |
+| show-sql / format_sql | SQL 출력 / 보기 좋게 줄바꿈 |
+| open-in-view | 화면에서도 LAZY 조회 가능 |
+
+#### ⑥ 컨트롤러와 Thymeleaf
+
+| 코드 | 결과 |
+|---|---|
+| @Controller + return "question/list" | templates/question/list.html 렌더링 |
+| @RestController | @Controller + @ResponseBody → 객체를 **JSON**으로 |
+| return "redirect:/question/list" | 302 → 브라우저가 새 GET 요청 (PRG, 새로고침 중복 방지) |
+| /question/detail/**3** 의 3 | @PathVariable |
+| ?page=**2** 의 2 | @RequestParam |
+| layout:decorate / layout:fragment | 틀 사용 선언 / 빈자리에 끼울 내용 |
+| th:fragment / th:replace="~{파일::조각}" | 조각 정의 / 조각으로 교체 |
+| th:object + th:field | id · name · value 자동 생성 |
+| #fields.hasErrors / th:errors | 에러가 있는지 / 에러 메시지 출력 |
+
+#### ⑦ 자주 나오는 함정
+
+| ❌ 틀린 생각 | ✅ 맞는 답 |
+|---|---|
+| mappedBy를 쓴 쪽이 주인 | FK를 가진 쪽(Answer)이 주인 |
+| findBySubjectLike("SBB")로 포함 검색 | "%SBB%" |
+| 질문 삭제 때 답변을 지우는 건 orphanRemoval | 삭제 전파는 **cascade** |
+| redirect = 서버 내부에서 이동 | 브라우저가 새 요청 (302) |
+| @ManyToOne 기본은 LAZY | 기본은 **EAGER** |
+| 같은 타입 빈이 2개면 아무거나 주입 | 이름으로도 못 고르면 에러 |

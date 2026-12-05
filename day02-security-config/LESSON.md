@@ -592,18 +592,87 @@ private Gender gender;                  // 성별
 ---
 
 ## 8. 시험 직전 요약
-- 시큐리티 = **컨트롤러 앞의 필터 체인**. 막힌 요청은 컨트롤러까지 가지 않아요
-- 설정 클래스: `@Configuration` + `@EnableWebSecurity` + **`@Bean` 메서드**로 `SecurityFilterChain` 반환
-- `authorizeHttpRequests`: 위에서부터 **처음 맞는 규칙 하나** 적용, `permitAll()`은 누구나, `authenticated()`는 로그인한 사람만, **`anyRequest()`는 맨 마지막**
-- 목록에 없는 `/answer/**` → `anyRequest().authenticated()` → 비로그인은 **로그인 페이지로 이동**
-- `/css/**`, `/js/**`를 열어 두는 이유: 로그인 전 화면에도 CSS/JS가 필요해서
-- `formLogin`: `loginPage`(화면), `defaultSuccessUrl`(성공, 원래 가려던 곳이 있으면 그곳), `failureUrl`(실패), `usernameParameter`/`passwordParameter`(= **폼 input의 name**)
-- **POST `/member/login`은 시큐리티 필터가 처리**해요 (컨트롤러에는 GET만 있음). `loginProcessingUrl`을 안 적으면 처리 주소 = `loginPage` 주소
-- CSRF: 기본 ON, POST 폼에 `_csrf` hidden 토큰 필요, 없으면 **403**, GET은 검사 안 함, `th:action`은 토큰 자동 삽입, 기본 로그아웃 `/logout`도 POST로만
-- BCrypt: **`encode`(저장할 때) / `matches(평문, 해시)`(비교할 때)**, 같은 평문이라도 salt 때문에 해시는 매번 다름, 복호화 불가
-- 회원가입: 바인딩 → `@Valid` + **바로 다음 `BindingResult`** → `rejectValue`(필드 에러) / `reject`(전역 에러) → `encode` → `save`
-- 검증: `@NotEmpty`(문자열 필수), `@Size`, `@Email`, `@NotNull`(enum), **`@AssertTrue`**(동의 체크박스, 미체크 = false라서 걸림, 단 null은 통과)
-- 중복 → `DataIntegrityViolationException`. 교수님 코드는 **email만 unique**
-- `@Enumerated(EnumType.STRING)`: enum을 이름으로 저장 (ORDINAL은 순서 번호라 위험)
+
+> **한 줄 핵심:** 스프링 시큐리티 = 컨트롤러 앞의 검문소(필터 체인). 막힌 요청은 컨트롤러까지 가지 못한다.
+
+#### ① SecurityConfig 뼈대
+
+| 무엇 | 답 |
+|---|---|
+| 설정 클래스에 붙는 것 | @Configuration + @EnableWebSecurity |
+| 보안 규칙을 만드는 곳 | **@Bean** 메서드가 SecurityFilterChain을 반환 |
+| CSRF 기본값 | 켜짐 (ON) |
+
+#### ② URL 규칙: authorizeHttpRequests
+
+| 규칙 | 뜻 |
+|---|---|
+| 검사 순서 | 위에서부터, **처음 맞는 규칙 하나만** 적용 |
+| permitAll() | 누구나 |
+| authenticated() | 로그인한 사람만 |
+| anyRequest() | 나머지 전부 → **반드시 맨 마지막** |
+| 목록에 없는 `/answer/**` | anyRequest().authenticated() → 비로그인은 로그인 페이지로 |
+| `/css/**`, `/js/**`를 여는 이유 | 로그인 전 화면에도 CSS/JS가 필요해서 |
+
+#### ③ formLogin 설정
+
+| 설정 | 뜻 |
+|---|---|
+| loginPage | 로그인 **화면** 주소 |
+| loginProcessingUrl | 로그인 **처리(POST)** 주소. 안 적으면 loginPage와 같음 |
+| defaultSuccessUrl | 성공하면 이동 (원래 가려던 곳이 있으면 그곳) |
+| failureUrl | 실패하면 이동 |
+| usernameParameter / passwordParameter | 폼 input의 **name** |
+
+POST /member/login은 **시큐리티 필터가 처리**해요. 컨트롤러에는 GET만 있어요.
+
+#### ④ CSRF
+
+| 상황 | 결과 |
+|---|---|
+| POST 폼에 _csrf 토큰이 없음 | **403** |
+| GET 요청 | 검사 안 함 |
+| th:action 사용 | 토큰 자동 삽입 |
+| 시큐리티 기본 로그아웃 /logout | POST로만 동작 |
+
+#### ⑤ BCrypt
+
+| 언제 | 메서드 |
+|---|---|
+| 저장할 때 | encode(평문) |
+| 비교할 때 | matches(평문, 해시) |
+
+같은 평문도 salt 때문에 해시가 **매번 다르고**, 원래 비밀번호로 되돌릴(decode) 수 없어요.
+
+#### ⑥ 회원가입 흐름
+
+```text
+폼 제출 → MemberDto에 바인딩 → @Valid 검증
+ → BindingResult (반드시 @Valid 바로 다음 자리)
+ → 에러면 rejectValue(필드 에러) / reject(전역 에러) → 폼 다시 보여 주기
+ → passwordEncoder.encode → save
+ → 이미 있는 email이면 DataIntegrityViolationException (교수님 코드는 email만 unique)
+```
+
+#### ⑦ 검증 어노테이션
+
+| 어노테이션 | 용도 |
+|---|---|
+| @NotEmpty | 문자열 필수 |
+| @Size | 길이 제한 |
+| @Email | 이메일 형식 |
+| @NotNull | enum 같은 값의 null 금지 |
+| @AssertTrue | 동의 체크박스. 미체크 = false라서 걸림 (null은 통과) |
+| @Enumerated(EnumType.STRING) | enum을 **이름**으로 저장 (ORDINAL은 순서 번호라 위험) |
+
+#### ⑧ 자주 나오는 함정
+
+| ❌ 틀린 생각 | ✅ 맞는 답 |
+|---|---|
+| anyRequest()를 맨 앞에 둔다 | 맨 마지막 |
+| 로그인 POST는 컨트롤러가 처리 | 시큐리티 필터가 처리 |
+| CSRF 토큰이 없으면 로그인 페이지로 | **403** |
+| 저장된 해시는 decode로 복원 | 복원 불가, matches로 비교 |
+| BindingResult는 아무 자리나 | @Valid 바로 다음. 빼면 400, 다른 자리면 IllegalStateException |
 
 📖 공식 문서: https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html

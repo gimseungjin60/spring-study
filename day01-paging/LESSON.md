@@ -420,21 +420,59 @@ MySQL이 켜져 있고 앱을 실행할 수 있을 때만 해 보세요. 시험�
 
 ## 7. 시험 직전 요약
 
-- 페이징 = **필요한 개수만 DB에서 꺼내고, 전체 개수는 count로 따로 센다**
-- 흐름: 주소 `"2"`(문자열) → `@RequestParam int page`(숫자) → `PageRequest.of(page, size, sort)` → `findAll(pageable)` → **SQL 2번** → `Page` → `model.addAttribute("paging", …)` → `templates/question/list.html`
-- `PageRequest.of(page, 10, Sort.by(Sort.Order.desc("created")))`: **page는 0부터**, `"created"`는 **엔티티 필드명**, `desc` = 최신순
-- `@RequestParam(value="page", defaultValue="0")`: defaultValue가 없는데 값도 없으면 **400**
-- `Pageable` = 요청 주문서(입력: page, size, sort), `Page` = 결과 상자(출력: 내용 + 페이지 정보)
-- `findAll(Pageable)`은 `JpaRepository`가 이미 제공 (선언을 지워도 동작)
-- offset = page × size, totalPages = 전체 ÷ size **올림**
-- `Page` 메서드: `getContent`, `getNumber`, `getSize`, `getTotalElements`, `getTotalPages`, `hasPrevious`, `hasNext`, `isEmpty`
-- Thymeleaf의 `paging.number` = `getNumber()` 호출 (getter 규칙)
-- `loop.index`는 0부터, `loop.count`는 1부터
-- 글 번호 = `totalElements − number×size − loop.index`
-- `startPage = (number/10)×10` (정수 나눗셈), `endPage = min(startPage+9, totalPages−1)`, 화면 숫자는 `+1`
-- `th:classappend` = 덧붙이기, `th:class` = 덮어쓰기
-- 이전 버튼 비활성 = `!paging.hasPrevious`, 다음 버튼 비활성 = `!paging.hasNext`, 버튼 영역은 `th:if="${!paging.isEmpty()}"`일 때만 그림
-- `th:data-page` → `data-page` → JS에서는 `dataset.page`
+> **한 줄 핵심:** 페이징 = 필요한 10개만 DB에서 꺼내고(limit/offset), 전체 개수는 count로 따로 센다.
+
+#### ① 흐름: 순서를 묻는 문제 대비
+
+```text
+주소 ?page=2                       "2" (글자)
+ → 컨트롤러  @RequestParam int page  2 (숫자)
+ → 서비스    PageRequest.of(2, 10, 최신순)   = Pageable (주문서)
+ → 리포지토리 findAll(pageable)            = SQL 2번 (10개 + count)
+ → Page<Question>                         = 결과 상자
+ → model.addAttribute("paging", …)
+ → templates/question/list.html
+```
+
+#### ② 꼭 외울 숫자와 공식
+
+| 무엇 | 답 |
+|---|---|
+| 첫 페이지 번호 | **0** (1 아님) |
+| offset (건너뛸 개수) | page × size |
+| totalPages | 전체 개수 ÷ size, **올림** |
+| 글 번호 | totalElements − number × size − loop.index |
+| startPage | (number ÷ 10) × 10, 정수 나눗셈 |
+| endPage | min(startPage + 9, totalPages − 1) |
+| 화면에 보이는 버튼 숫자 | 내부 번호 **+ 1** |
+| loop.index / loop.count | **0부터** / **1부터** |
+
+#### ③ 용어 짝짓기
+
+| 이것 | 뜻 |
+|---|---|
+| Pageable | 요청 **주문서** (page, size, sort), 입력 |
+| Page | 결과 **상자** (내용 + 페이지 정보), 출력 |
+| Sort 안의 "created" | 엔티티 **필드명** (DB 컬럼명 아님) |
+| desc | 내림차순 = 최신 글이 위 |
+| 화면의 paging.number | getNumber() 호출 (getter 규칙) |
+| th:classappend / th:class | 덧붙이기 / 덮어쓰기 |
+| th:data-page | HTML에선 data-page, JS에선 dataset.page |
+
+#### ④ Page가 가진 메서드 ("없는 것은?" 문제 대비)
+
+getContent · getNumber · getSize · getTotalElements · getTotalPages · hasPrevious · hasNext · isEmpty
+
+#### ⑤ 자주 나오는 함정
+
+| ❌ 틀린 생각 | ✅ 맞는 답 |
+|---|---|
+| page는 1부터 시작 | 0부터 |
+| defaultValue 없이 page 없이 접속하면 page=0 | **400 에러** |
+| findAll(Pageable) 선언을 지우면 에러 | JpaRepository가 이미 제공해서 그대로 동작 |
+| 이전 버튼 비활성 조건 = hasPrevious | 앞에 느낌표: `!paging.hasPrevious` (다음 버튼도 `!paging.hasNext`) |
+| JS에서 dataset.name | **dataset.page** (교수님 코드 버그 → page=undefined → 400) |
+| 버튼 영역은 항상 그린다 | `th:if="${!paging.isEmpty()}"`일 때만 |
 
 📖 더 보고 싶다면 (공식 문서): Spring Data JPA, Paging and Sorting
 https://docs.spring.io/spring-data/jpa/reference/repositories/query-methods-details.html#repositories.special-parameters

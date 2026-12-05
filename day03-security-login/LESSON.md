@@ -622,26 +622,95 @@ public class AuditorAwareImpl implements AuditorAware<String> {
 
 ## 8. 시험 직전 요약
 
-- **인증** = 누구인지 확인(로그인), **인가** = 무엇을 할 수 있는지 허락(권한)
-- 로그인 흐름: **폼 POST → CSRF 확인 → 로그인 필터 → AuthenticationManager → 우리 `loadUserByUsername` → 시큐리티가 `matches`로 비교 → SecurityContext에 넣고 세션에 저장**
-- POST `/member/login`을 처리하는 **컨트롤러 메서드는 없음** (시큐리티 필터가 처리)
-- 우리가 구현하는 것은 `UserDetailsService.loadUserByUsername(String username)` 하나. **아이디만 받고, 비밀번호는 비교하지 않음**
-- 반환 타입은 `UserDetails`. 실제 반환은 `new User(username, BCrypt 암호문, 권한목록)` (시큐리티의 `User`, 우리 `Member` 아님)
-- 회원이 없으면 `UsernameNotFoundException`. 실패하면 `failureUrl("/member/login/error")` → `loginError()`가 `loginErrorMsg`를 담아 로그인 화면을 다시 보여 줌
-- 로그인 상태 유지: **세션**에 SecurityContext 저장 + 브라우저는 `JSESSIONID` 쿠키
-- 권한 문자열은 `ROLE_` 접두사: `"admin"` → `ROLE_ADMIN`, 나머지 → `ROLE_USER`
-- `hasRole('ADMIN')` = `hasAuthority('ROLE_ADMIN')`. `hasAuthority('ADMIN')`, `hasRole('admin')`(대소문자 구분)은 통과 못 함
-- `@PreAuthorize`는 <strong><code>@EnableMethodSecurity(prePostEnabled = true)</code>가 있어야</strong> 동작 (없으면 조용히 무시됨, `prePostEnabled`의 기본값은 `true`)
-- URL은 permitAll인데 메서드가 `isAuthenticated()`이면: 비로그인 → **로그인 페이지로 이동**, 로그인 후 원래 페이지로 복귀
-- 로그인은 했지만 권한 부족(예: ROLE_USER가 `hasRole('ADMIN')`) → **403 Forbidden**
-- 비로그인 요청에서 `Principal`은 `null` → 그래서 `@PreAuthorize("isAuthenticated()")`와 함께 씀
-- `Principal principal` → `principal.getName()` = **username 문자열** → `memberService.getMember()`로 `Member` 조회 → `author`에 연결
-- 화면: `sec:authorize="isAnonymous()"`(비로그인만), `"isAuthenticated()"`(로그인만), `#authentication.getPrincipal().getUsername()`
-- **화면에서 숨기는 것은 보안이 아님** → 서버에서 작성자를 다시 검사 (URL 직접 입력 가능). 교수님 코드의 작성자 불일치 응답: 질문 수정·삭제와 답변 삭제는 `BAD_REQUEST`(400), 답변 수정은 `FORBIDDEN`(403)
-- 어디서든 인증 정보 꺼내기: `SecurityContextHolder.getContext().getAuthentication()`
-- 로그아웃: `SecurityContextLogoutHandler().logout(...)`으로 세션 무효화 + 컨텍스트 비우기. 시큐리티 기본 로그아웃은 POST `/logout`
-- Auditing: `@EnableJpaAuditing`, `@MappedSuperclass`(테이블 없이 필드만 물려줌), `@EntityListeners(AuditingEntityListener.class)`, `@CreatedDate`/`@LastModifiedDate`/`@CreatedBy`/`@LastModifiedBy`
-- `@CreatedBy` 값 = `AuditorAware` 구현체가 SecurityContext에서 꺼낸 **username**
-- `Question`/`Answer` → `BaseEntity`(시간 + 작성자), `Member` → `BaseTimeEntity`(시간만)
+> **한 줄 핵심:** 인증 = 누구인지 확인(로그인), 인가 = 무엇을 할 수 있는지 허락(권한).
+
+#### ① 로그인 흐름: 순서를 묻는 문제 대비
+
+```text
+폼 POST /member/login          (이걸 받는 컨트롤러 메서드는 없음)
+ → CSRF 확인
+ → 로그인 필터 (UsernamePasswordAuthenticationFilter)
+ → AuthenticationManager
+ → ★ 우리 코드: loadUserByUsername(username)   아이디만 받아 DB 조회
+ → 시큐리티가 passwordEncoder.matches로 비밀번호 비교
+ → 성공: SecurityContext에 넣고 세션에 저장 (브라우저는 JSESSIONID 쿠키)
+   실패: failureUrl("/member/login/error") → loginError()가 loginErrorMsg를 담아 로그인 화면
+```
+
+#### ② loadUserByUsername
+
+| 무엇 | 답 |
+|---|---|
+| 구현하는 인터페이스 | UserDetailsService |
+| 받는 값 | username **하나** (비밀번호 비교는 안 함) |
+| 반환 타입 | UserDetails |
+| 실제로 반환하는 것 | new User(username, BCrypt 암호문, 권한 목록). 시큐리티의 User이고 우리 Member가 아님 |
+| 회원이 없으면 | UsernameNotFoundException → 500이 아니라 **로그인 실패** 처리 |
+
+#### ③ 권한 (ROLE)
+
+| 무엇 | 답 |
+|---|---|
+| "admin"으로 가입 | ROLE_ADMIN, 나머지는 ROLE_USER |
+| hasRole('ADMIN') | = hasAuthority('ROLE_ADMIN') (ROLE_을 알아서 붙여 줌) |
+| hasAuthority('ADMIN') | ❌ 통과 못 함 (ROLE_을 안 붙여 줌) |
+| hasRole('admin') | ❌ 통과 못 함 (대소문자 구분) |
+| @PreAuthorize가 동작하려면 | @EnableMethodSecurity 필요. 없으면 **조용히 무시** (prePostEnabled 기본값 true) |
+
+#### ④ 막히면 어디로 가나?
+
+| 상황 | 결과 |
+|---|---|
+| 비로그인 + @PreAuthorize("isAuthenticated()") | **로그인 페이지로 이동** → 로그인하면 원래 페이지로 |
+| 로그인했지만 권한 부족 | **403 Forbidden** |
+| 비로그인 요청의 Principal | **null** (그래서 @PreAuthorize와 함께 씀) |
+| 작성자가 아닌데 수정·삭제 (교수님 코드) | 질문 수정·삭제와 답변 삭제는 400, 답변 수정은 403 |
+
+#### ⑤ 작성자 정보 꺼내기
+
+```text
+Principal principal
+ → principal.getName()            "hong" (username 문자열)
+ → memberService.getMember("hong") Member 엔티티
+ → question.author 에 연결
+```
+
+| 어디서 | 어떻게 |
+|---|---|
+| 아무 곳에서나 | SecurityContextHolder.getContext().getAuthentication() |
+| 화면: 비로그인만 보이기 | sec:authorize="isAnonymous()" |
+| 화면: 로그인만 보이기 | sec:authorize="isAuthenticated()" |
+| 화면: 로그인한 아이디 | #authentication.getPrincipal().getUsername() |
+
+화면에서 버튼을 숨기는 건 **보안이 아니에요.** 주소를 직접 입력할 수 있으니 서버에서 작성자를 다시 검사해요.
+
+#### ⑥ 로그아웃
+
+| 방식 | 내용 |
+|---|---|
+| 교수님 코드 | GET /member/logout → SecurityContextLogoutHandler().logout(...) → 세션 무효화 + 컨텍스트 비우기 |
+| 시큐리티 기본 | POST /logout |
+
+#### ⑦ Auditing
+
+| 어노테이션 | 역할 |
+|---|---|
+| @EnableJpaAuditing | 기능 켜기 |
+| @MappedSuperclass | 테이블 없이 **필드만** 물려줌 |
+| @EntityListeners(AuditingEntityListener.class) | 저장 순간을 감시 |
+| @CreatedDate / @LastModifiedDate | 시간 자동 기록 |
+| @CreatedBy / @LastModifiedBy | 작성자 = AuditorAware가 SecurityContext에서 꺼낸 **username** |
+
+상속 구조: Question·Answer → BaseEntity(시간 + 작성자) → BaseTimeEntity(시간), Member → BaseTimeEntity(시간만)
+
+#### ⑧ 자주 나오는 함정
+
+| ❌ 틀린 생각 | ✅ 맞는 답 |
+|---|---|
+| loadUserByUsername이 비밀번호를 비교 | 아이디로 조회만. 비교는 시큐리티가 |
+| 회원이 없으면 500 에러 | 로그인 실패 → 에러 메시지와 로그인 화면 |
+| 권한이 부족하면 로그인 페이지로 | **403** (로그인 페이지는 비로그인일 때) |
+| 버튼을 숨기면 안전 | 서버 검사가 진짜 보안 |
+| @EnableMethodSecurity가 없으면 에러 | 에러 없이 @PreAuthorize가 무시됨 |
 
 📖 공식 문서 (폼 로그인 동작 원리): https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/form.html
