@@ -21,7 +21,7 @@ http.formLogin(form -> form.loginPage("/member/login").defaultSuccessUrl("/").fa
 **5.** `usernameParameter("username")` 설정과 반드시 일치해야 하는 것은?
 ① 엔티티의 테이블명  ② DB 컬럼명  ③ 컨트롤러 메서드 이름  ④ 로그인 폼 `<input>`의 `name` 속성
 
-**6.** 아래 설정에서 로그인하지 **않은** 사용자가 `POST /answer/create/1`을 요청하면?
+**6.** 아래 설정에서 로그인하지 **않은** 사용자가 `POST /answer/create/1`을 요청하면? (폼에 CSRF 토큰은 정상적으로 들어 있다고 가정)
 ```java
 .requestMatchers("/question/**").permitAll()
 .requestMatchers("/member/**").permitAll()
@@ -42,7 +42,7 @@ http.formLogin(form -> form.loginPage("/member/login").defaultSuccessUrl("/").fa
 ④ JS 파일을 DB에 저장하기 위해
 
 **9.** CSRF 보호가 켜진 상태에서 CSRF 토큰 **없이** POST 폼을 보내면?
-① 200 OK  ② 302 리다이렉트  ③ 403 Forbidden  ④ 404 Not Found
+① 200 OK  ② 302 리다이렉트  ③ 404 Not Found  ④ 403 Forbidden
 
 **10.** `BCryptPasswordEncoder`에 대한 설명으로 옳은 것은?
 ① 같은 비밀번호를 두 번 `encode`하면 항상 같은 결과가 나온다
@@ -54,7 +54,7 @@ http.formLogin(form -> form.loginPage("/member/login").defaultSuccessUrl("/").fa
 ① `passwordEncoder.encode(password1)`  ② `passwordEncoder.matches(password1)`  ③ `password1.equals(password2)`  ④ 아무 처리도 하지 않는다
 
 **12.** `MemberDto`의 `Boolean registration` 필드(체크박스, 반드시 체크해야 함)에 붙은 어노테이션은?
-① `@NotEmpty`  ② `@Email`  ③ `@AssertTrue`  ④ `@Size`
+① `@NotEmpty`  ② `@Email`  ③ `@Size`  ④ `@AssertTrue`
 
 **13.** 다음 중 `@Valid`와 `BindingResult`의 사용법으로 옳은 것은?
 ① `signup(BindingResult br, Model model, @Valid MemberDto dto)`

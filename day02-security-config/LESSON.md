@@ -219,6 +219,7 @@ public String loginError(Model model) {
 **`@PostMapping("/login")`은 어디에도 없어요.** 그럼 로그인 버튼을 눌러 보내는 `POST /member/login`은 누가 처리할까요?
 `loginPage("/member/login")`만 지정하면, 시큐리티는 <strong>"로그인 처리 주소도 같은 주소(POST)로 쓰겠다"</strong>고 정해요. 그리고 그 POST 요청을 **시큐리티 필터가 중간에 가로채서** 직접 아이디·비밀번호를 검사해요.
 (1장에서 필터는 컨트롤러보다 먼저 실행된다고 했죠? 그래서 컨트롤러가 없어도 되는 거예요.)
+처리 주소를 화면 주소와 **다르게** 하고 싶을 때만 `.loginProcessingUrl("/member/loginProc")`처럼 따로 적어요. 교수님 코드에는 이 줄이 **없으니** 처리 주소도 `/member/login`이에요.
 
 ### 함정 ②: 입력칸의 name이 설정과 같아야 해요
 이 코드가 하는 일: 로그인 화면에서 아이디·비밀번호를 받아 `POST /member/login`으로 보내요.
@@ -249,8 +250,8 @@ public String loginError(Model model) {
 5. hidden `_csrf`: 5장에서 설명해요.
 
 ### 함정 ③: `defaultSuccessUrl("/")`이 항상 `/`로 가지는 않아요
-상황을 하나 들어 볼게요. 로그인 안 한 사람이 질문 등록(`/question/create`)을 누르면 로그인 페이지로 튕겨요. 이때 시큐리티는 **"이 사람이 원래 가려던 곳은 /question/create였지"를 기억해 둬요.**
-로그인에 성공하면 `/`가 아니라 **원래 가려던 `/question/create`로 돌려보내 줘요.** 원래 가려던 곳이 없을 때(처음부터 로그인 버튼을 누른 경우)만 `/`로 가요.
+상황을 하나 들어 볼게요. 로그인 안 한 사람이 질문 등록(`GET /question/create`)을 누르면 로그인 페이지로 튕겨요. (어? `/question/**`는 `permitAll()`인데요? 맞아요. URL 규칙에서는 통과하지만, 교수님 코드는 이 컨트롤러 메서드에 `@PreAuthorize("isAuthenticated()")`를 따로 붙여 두어서 결국 로그인 페이지로 보내져요. Day 3에서 자세히 봐요.) 이때 시큐리티는 **"이 사람이 원래 가려던 곳은 /question/create였지"를 기억해 둬요.**
+로그인에 성공하면 `/`가 아니라 **원래 가려던 `/question/create`로 돌려보내 줘요.** 원래 가려던 곳이 없을 때(처음부터 로그인 버튼을 누른 경우)만 `/`로 가요. (시큐리티가 이렇게 기억해 두는 건 GET 요청뿐이에요.)
 만약 "무조건 `/`로 보내고 싶다"면 `defaultSuccessUrl("/", true)`처럼 두 번째 값에 `true`를 넣어요.
 
 ### 새 용어: 세션
@@ -274,7 +275,7 @@ public String loginError(Model model) {
 ### 새 용어: CSRF (Cross-Site Request Forgery, 사이트 간 요청 위조)
 **다른 (나쁜) 사이트가, 내가 로그인해 둔 상태를 이용해서 내 이름으로 몰래 요청을 보내는 공격**이에요.
 
-예를 들어 볼게요. 내가 SBB에 로그인한 채로 이상한 사이트를 열었어요. 그 사이트 안에 "SBB로 `POST /question/delete/3`을 보내는 숨은 폼"이 있다면? 브라우저는 SBB의 로그인 정보(세션 쿠키)를 자동으로 함께 보내기 때문에, **서버는 내가 직접 보낸 요청인 줄 알고 실행해 버려요.**
+예를 들어 볼게요. 내가 SBB에 로그인한 채로 이상한 사이트를 열었어요. 그 사이트 안에 "SBB로 `POST /question/modify/3`(내 질문 수정)을 보내는 숨은 폼"이 있다면? 브라우저는 SBB의 로그인 정보(세션 쿠키)를 자동으로 함께 보내기 때문에, **서버는 내가 직접 보낸 요청인 줄 알고 실행해 버려요.**
 
 > ✉️ **비유**: 누군가 **내 이름으로 위조한 편지**를 회사에 보내는 것과 같아요. 회사는 "봉투에 직원 이름이 있으니 진짜겠지" 하고 처리해 버리죠.
 
@@ -303,6 +304,7 @@ public String loginError(Model model) {
 2. 토큰 **없이** (또는 틀린 토큰으로) POST를 보내면 **403 Forbidden**(접근 금지)이 나요.
 3. **GET 요청은 검사하지 않아요.** GET은 원래 "조회"용이라 데이터를 바꾸지 않는다고 보기 때문이에요.
 4. `th:action`을 쓴 폼은 Thymeleaf가 이 hidden 토큰을 **자동으로** 넣어 줘요. `login.html`, `signup.html`은 직접 한 번 더 써 둔 것이라, 수동으로 쓴 이 코드도 시험용으로 꼭 알아 두세요.
+5. CSRF가 켜져 있으면 시큐리티 기본 로그아웃(`http.logout(...)`, 주소 `/logout`)도 **POST + 토큰**으로 보내야 동작해요. 링크 클릭(GET)으로는 안 돼요. 그래서 교수님 코드는 `GET /member/logout`을 컨트롤러에 따로 만들어 두었어요 (Day 3).
 
 ### 왜 끄지 않고 켜 두나요?
 `csrf.disable()`을 하면 토큰을 신경 쓰지 않아도 되니 개발은 편해요. 하지만 그만큼 위 공격에 그대로 노출돼요. 그래서 폼을 쓰는 웹 서비스는 켜 두는 것이 기본이에요.
@@ -381,12 +383,12 @@ public String signup(MemberDto memberDto) {
 }
 ```
 
-1. 파라미터에 `MemberDto memberDto`만 적어 두면, 스프링이 **빈 MemberDto 객체를 만들어** 모델에 `memberDto`라는 이름으로 자동으로 담아 줘요. (클래스 이름의 첫 글자를 소문자로 바꾼 이름이에요.)
+1. 파라미터에 `MemberDto memberDto`만 적어 두면, 스프링이 **값이 비어 있는 MemberDto 객체를 만들어** 모델에 `memberDto`라는 이름으로 자동으로 담아 줘요. (클래스 이름의 첫 글자를 소문자로 바꾼 이름이에요.)
 2. `return "member/signup"`: `templates/member/signup.html`을 그려요.
 
 - **들어오는 것**: 그냥 GET 요청 (데이터 없음)
 - **누가**: `MemberController.signup`
-- **넘기는 것**: 빈 `memberDto` → 화면
+- **넘기는 것**: 비어 있는 `memberDto` → 화면 (여기서 "빈"은 2장의 빈(Bean)이 아니라 "비어 있다"는 뜻이에요)
 
 화면 쪽에서는 이 `memberDto`를 폼과 연결해요.
 
@@ -488,12 +490,14 @@ private Boolean registration;
 2. `@Size(min = 3, max = 30)`: 글자 수 범위예요. 아이디는 3~30자, 비밀번호는 4자 이상이에요.
 3. `@Email`: 이메일 형식(`a@b.com` 모양)인지 검사해요.
 4. `@NotNull`: **null만 아니면** 통과해요. 성별·학과는 enum(정해진 값 중 하나)이라 "빈 문자열" 개념이 없으니, 선택했는지(null이 아닌지)만 봐요.
-5. `@AssertTrue`: 값이 **true여야** 통과해요. "등록 확인" 체크박스처럼 **반드시 체크해야 하는 동의 항목**에 써요. Thymeleaf의 `th:field` 체크박스는 체크하지 않으면 false가 전송되도록 만들어 주기 때문에, 체크 안 하면 여기서 걸려요.
+5. `@AssertTrue`: 값이 **true여야** 통과해요. "등록 확인" 체크박스처럼 **반드시 체크해야 하는 동의 항목**에 써요. Thymeleaf의 `th:field` 체크박스는 숨은 표시값(`_registration`)을 함께 보내 주고, 스프링은 체크가 안 된 걸 보고 값을 **false**로 채워요. 그래서 체크 안 하면 여기서 걸려요.
+   - ⚠️ 함정: 교수님 코드 주석에는 "미체크 시 null"이라고 적혀 있지만, `th:field`를 쓰면 실제로는 false예요. 그리고 만약 정말 **null이면 `@AssertTrue`는 통과**시켜요(`@NotNull`·`@NotEmpty`·`@NotBlank` 말고는 대부분의 검증 어노테이션이 null을 "검사 안 함 = 통과"로 봐요). null까지 막으려면 `@NotNull`을 함께 붙여야 해요.
 6. `message = "..."`: 실패했을 때 화면의 `th:errors` 자리에 보일 문장이에요.
 
 #### `@Valid` 바로 다음에 `BindingResult`가 와야 해요
 파라미터 순서가 `(@Valid MemberDto memberDto, BindingResult bindingResult, ...)`인 데는 이유가 있어요. 스프링은 **`@Valid` 파라미터 바로 다음 자리**에 있는 `BindingResult`에 그 객체의 검사 결과를 담아요.
-만약 `BindingResult`를 빼거나 엉뚱한 자리에 두면? 검증에 실패했을 때 담아 둘 곳이 없으니 스프링이 그냥 **400 에러**를 내 버려요. 그러면 "아이디는 3자 이상이에요" 같은 친절한 메시지를 보여 줄 기회도 사라지죠.
+만약 `BindingResult`를 **빼면**? 검증에 실패했을 때 담아 둘 곳이 없으니 스프링이 그냥 **400 에러**를 내 버려요. 그러면 "아이디는 3자 이상이에요" 같은 친절한 메시지를 보여 줄 기회도 사라지죠.
+`BindingResult`를 `@Valid` 객체 **앞**처럼 엉뚱한 자리에 두면, 스프링이 "어느 객체의 결과인지 모르겠다"며 실행 중 에러(`IllegalStateException`)를 내요. 어느 쪽이든 화면에 메시지를 못 보여 줘요.
 
 #### 실패하면 어떻게 되나요?
 `bindingResult.hasErrors()`가 true면 `return "member/signup"`으로 가입 화면을 **다시** 그려요. 이때 `memberDto`에는 사용자가 입력했던 값이 그대로 남아 있어서, 화면에 값이 채워진 채로 에러 메시지만 추가로 보여요. 사용자가 처음부터 다시 입력할 필요가 없어요.
@@ -594,11 +598,11 @@ private Gender gender;                  // 성별
 - 목록에 없는 `/answer/**` → `anyRequest().authenticated()` → 비로그인은 **로그인 페이지로 이동**
 - `/css/**`, `/js/**`를 열어 두는 이유: 로그인 전 화면에도 CSS/JS가 필요해서
 - `formLogin`: `loginPage`(화면), `defaultSuccessUrl`(성공, 원래 가려던 곳이 있으면 그곳), `failureUrl`(실패), `usernameParameter`/`passwordParameter`(= **폼 input의 name**)
-- **POST `/member/login`은 시큐리티 필터가 처리**해요 (컨트롤러에는 GET만 있음)
-- CSRF: 기본 ON, POST 폼에 `_csrf` hidden 토큰 필요, 없으면 **403**, GET은 검사 안 함, `th:action`은 토큰 자동 삽입
+- **POST `/member/login`은 시큐리티 필터가 처리**해요 (컨트롤러에는 GET만 있음). `loginProcessingUrl`을 안 적으면 처리 주소 = `loginPage` 주소
+- CSRF: 기본 ON, POST 폼에 `_csrf` hidden 토큰 필요, 없으면 **403**, GET은 검사 안 함, `th:action`은 토큰 자동 삽입, 기본 로그아웃 `/logout`도 POST로만
 - BCrypt: **`encode`(저장할 때) / `matches(평문, 해시)`(비교할 때)**, 같은 평문이라도 salt 때문에 해시는 매번 다름, 복호화 불가
 - 회원가입: 바인딩 → `@Valid` + **바로 다음 `BindingResult`** → `rejectValue`(필드 에러) / `reject`(전역 에러) → `encode` → `save`
-- 검증: `@NotEmpty`(문자열 필수), `@Size`, `@Email`, `@NotNull`(enum), **`@AssertTrue`**(동의 체크박스)
+- 검증: `@NotEmpty`(문자열 필수), `@Size`, `@Email`, `@NotNull`(enum), **`@AssertTrue`**(동의 체크박스, 미체크 = false라서 걸림, 단 null은 통과)
 - 중복 → `DataIntegrityViolationException`. 교수님 코드는 **email만 unique**
 - `@Enumerated(EnumType.STRING)`: enum을 이름으로 저장 (ORDINAL은 순서 번호라 위험)
 

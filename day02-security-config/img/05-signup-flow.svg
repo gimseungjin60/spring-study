@@ -10,7 +10,7 @@
   <g font-size="13" fill="#111827">
     <rect x="20" y="70" width="560" height="58" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
     <text x="36" y="93" font-size="14" font-weight="bold">1단계 · GET /member/signup</text>
-    <text x="36" y="116">빈 MemberDto를 만들어 화면에 (th:object="${memberDto}")</text>
+    <text x="36" y="116">비어 있는 MemberDto를 만들어 화면에 (th:object="${memberDto}")</text>
 
     <rect x="20" y="146" width="560" height="58" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
     <text x="36" y="169" font-size="14" font-weight="bold">2단계 · POST /member/signup (+ CSRF 토큰)</text>

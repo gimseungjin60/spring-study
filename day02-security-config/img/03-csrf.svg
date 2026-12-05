@@ -15,7 +15,7 @@
   <!-- bottom lane: fake form -->
   <rect x="20" y="230" width="260" height="110" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
   <text x="36" y="258" font-size="14" font-weight="bold" fill="#111827">나쁜 사이트의 숨은 폼</text>
-  <text x="36" y="284" font-size="13" font-family="Consolas, monospace" fill="#111827">POST /question/delete/3</text>
+  <text x="36" y="284" font-size="13" font-family="Consolas, monospace" fill="#111827">POST /question/modify/3</text>
   <text x="36" y="308" font-size="13" fill="#111827">토큰 값을 알 수 없어서</text>
   <text x="36" y="328" font-size="13" fill="#111827">토큰 없이 보냄</text>
 

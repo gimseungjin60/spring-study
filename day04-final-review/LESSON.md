@@ -160,6 +160,7 @@ public class OrderManager {
 2. 빈 이름을 따로 안 적었어요. 그러면 기본 이름은 **클래스명의 첫 글자를 소문자로** 바꾼 `orderManager`가 돼요.
 3. `@Autowired`: "이 자리에 맞는 빈을 컨테이너에서 찾아 넣어 줘"라는 뜻이에요.
 4. **문제 상황:** `CarMaker` 타입의 빈이 `hyundai`와 `kia` **두 개**예요. 스프링 입장에서는 "둘 중 뭘 넣으라는 거지?"가 돼요. 그냥 두면 어떤 빈을 넣을지 정하지 못해 **에러가 나요.**
+   (정확히는 `@Autowired`는 먼저 **타입**으로 찾고, 후보가 여럿이면 필드·매개변수 **이름**과 같은 이름의 빈을 골라요. 여기서는 이름이 `maker`라서 맞는 빈이 없으니 `NoUniqueBeanDefinitionException` 에러가 나요.)
 5. `@Qualifier("hyundai")`: 그래서 **빈 이름으로 콕 집어** 줘요. 필드에 붙은 `@Named("hyundai")`(`jakarta.inject` 표준)도 같은 역할이에요.
 6. 교수님 코드는 비교해 보라고 필드 주입과 생성자 주입을 **둘 다** 써 두셨어요. 실제로는 보통 하나만 써요.
 
@@ -245,13 +246,21 @@ public class Question extends BaseEntity {
 
 1. `@Entity`: "이 클래스는 테이블과 짝이야"라는 표시예요. 이게 없으면 JPA가 이 클래스를 무시해요.
 2. `@Id`: 이 필드가 <strong>기본키(PK)</strong>예요. 기본키는 한 줄을 다른 줄과 구별하는 고유 번호예요. 주민등록번호 같은 거죠.
-3. `@GeneratedValue(strategy = GenerationType.IDENTITY)`: id 값을 우리가 넣지 않고 **DB의 auto_increment(자동 증가)에 맡겨요.** 저장할 때마다 1, 2, 3...이 자동으로 붙어요. 그래서 `builder()`로 만들 때 id를 안 넣는 거예요.
+3. `@GeneratedValue(strategy = GenerationType.IDENTITY)`: id 값을 우리가 넣지 않고 **DB의 auto_increment(자동 증가)에 맡겨요.** 저장할 때마다 1, 2, 3...이 자동으로 붙어요. 그래서 `Question.builder()`로 객체를 만들 때 id를 안 넣는 거예요 (`builder()`는 바로 아래 Lombok에서 설명해요).
 4. `@Column(length = 100, nullable = false)`: 제목 열은 **최대 100글자**이고 **비어 있으면 안 돼요(NOT NULL)**.
 5. `@Column(columnDefinition = "TEXT")`: 열의 DB 타입을 **TEXT**로 지정해요. 문자열은 기본적으로 길이 제한이 있는 VARCHAR 계열로 만들어지는데, 질문 본문은 길 수 있어서 긴 글용 TEXT로 바꾼 거예요.
 6. `extends BaseEntity`: 작성일, 수정일, 작성자 같은 공통 열은 부모에게서 물려받아요 (Day 3 Auditing).
 
 **왜 이렇게 할까요?** SQL로 `CREATE TABLE`이나 `INSERT`를 직접 쓰지 않아도 돼요. 자바 객체만 다루면 JPA가 SQL을 만들어 주니까요.
 `Member`의 `@Enumerated(EnumType.STRING)`도 같은 맥락이에요. enum을 순서 번호가 아니라 `"CSE"` 같은 **이름 문자열**로 저장하라는 뜻이에요 (Day 2).
+
+**엔티티 위에 붙은 Lombok 어노테이션들**
+실제 `Question` 클래스 위에는 `@Getter @Setter @ToString(exclude = "answerList") @NoArgsConstructor @AllArgsConstructor @Builder`가 붙어 있어요. <strong>Lombok</strong>은 반복되는 자바 코드를 컴파일할 때 자동으로 만들어 주는 도구예요.
+- `@Getter` / `@Setter`: 모든 필드의 `getXxx()` / `setXxx()`를 만들어요. Thymeleaf의 `question.subject`도 사실은 `getSubject()` 호출이에요.
+- `@NoArgsConstructor`: 매개변수 없는 기본 생성자예요. **JPA가 DB에서 꺼낸 값으로 엔티티 객체를 만들 때 필요해요.**
+- `@AllArgsConstructor`: 모든 필드를 받는 생성자예요. `@Builder`가 내부에서 이걸 써요.
+- `@Builder`: `Question.builder().subject("제목").content("내용").build()`처럼 **필드 이름을 보면서** 객체를 만드는 방식(빌더 패턴)을 만들어 줘요. 넣지 않은 필드(id 등)는 비워 둬요.
+- `@Data`(`QuestionDto`에 붙음): `@Getter` + `@Setter` + `@ToString` + `@EqualsAndHashCode` + `@RequiredArgsConstructor`를 한 번에 붙인 것이에요.
 
 ✋ **확인 질문:** `@GeneratedValue(strategy = GenerationType.IDENTITY)`가 붙은 id는 누가 값을 정하나요? 그리고 `@Column(length = 100)`과 `@Column(columnDefinition = "TEXT")`는 각각 무슨 뜻인가요?
 <details><summary>정답 보기</summary>
@@ -303,8 +312,9 @@ public class Question extends BaseEntity {
 
 1. `@OneToMany`: 질문 하나(One)에 답변 여러 개(Many)예요.
 2. `mappedBy = "question"`: "FK는 내가 아니라 **`Answer` 클래스의 `question` 필드**가 관리해"라는 뜻이에요. 즉 **이쪽은 주인이 아니고**, 조회용 거울이에요. 이걸 안 쓰면 JPA는 두 쪽을 별개의 관계로 보고 쓸데없는 연결 테이블까지 만들려고 해요.
-3. `cascade = CascadeType.ALL`: <strong>cascade(영속성 전이)</strong>는 부모에게 한 일을 자식에게도 똑같이 해 주는 거예요. 도미노처럼요. 질문을 저장하거나 삭제하면 답변 목록에도 같은 작업이 전파돼요.
-4. `orphanRemoval = true`: 부모와 연결이 끊긴 자식, 즉 **고아 객체를 자동으로 삭제**해요. 3번과 합치면 **질문을 삭제할 때 달린 답변도 함께 삭제**돼요. 이게 없으면 답변이 FK로 질문을 붙잡고 있어서 질문 삭제가 DB 제약 에러로 막혀요.
+3. `cascade = CascadeType.ALL`: <strong>cascade(영속성 전이)</strong>는 부모에게 한 일을 자식에게도 똑같이 해 주는 거예요. 도미노처럼요. ALL에는 저장(PERSIST)과 삭제(REMOVE) 등이 모두 들어 있어서, **질문을 삭제하면 달린 답변도 함께 삭제**돼요.
+4. `orphanRemoval = true`: 부모와 연결이 끊긴 자식, 즉 **고아 객체를 자동으로 삭제**해요. 예를 들어 `question.getAnswerList().remove(answer)`처럼 **목록에서 빼기만 해도** 그 답변이 DB에서 지워져요. (cascade는 "부모를 지울 때", orphanRemoval은 "목록에서 뺄 때"라고 구분하세요.)
+   둘 다 없다면 답변이 FK로 질문을 붙잡고 있어서 질문 삭제가 DB 제약(FK) 에러로 막혀요.
 5. `@JoinColumn(name="member_id", nullable = false)`: 작성자 FK 열의 이름을 `member_id`로 정하고, 비어 있으면 안 된다고 지정해요. `Answer.question`처럼 `@JoinColumn`을 안 쓰면 이름이 기본 규칙(필드명_id → `question_id`)으로 정해져요.
 
 ![그림 4. cascade + orphanRemoval로 질문 삭제하기](img/04-cascade-delete.svg)
@@ -430,6 +440,7 @@ class QuestionRepositoryTest {
 
 `application.yml`은 코드를 고치지 않고 **프로그램의 동작을 바꾸는 설정 파일**이에요. 자동차로 치면 운전석의 각종 스위치예요.
 아래는 JPA 관련 부분이에요. "테이블은 엔티티에 맞춰 알아서 고치고, 실행되는 SQL은 콘솔에 예쁘게 보여 줘"라는 설정이에요.
+실제 파일에서는 이 부분이 `spring:` 아래에 들어 있어서, 점으로 이은 전체 이름은 `spring.jpa.hibernate.ddl-auto`, `spring.jpa.show-sql`이에요.
 
 ```yaml
 jpa:
@@ -488,7 +499,7 @@ public class QuestionController {
 ```
 
 1. `@RequestMapping("/question")`: 이 컨트롤러의 모든 주소 앞에 `/question`이 붙어요. 그래서 `@GetMapping("/list")`는 실제로 `/question/list`예요.
-2. `return "question/list"`: 이 문자열은 **글자 그대로 응답되는 게 아니라 화면(뷰) 이름**이에요. Thymeleaf가 `templates/` + `question/list` + `.html`, 즉 <strong>`templates/question/list.html`</strong>을 찾아 HTML로 그려서 보내요.
+2. `return "question/list"`: 이 문자열은 **글자 그대로 응답되는 게 아니라 화면(뷰) 이름**이에요. Thymeleaf가 `templates/` + `question/list` + `.html`, 즉 <strong>`templates/question/list.html`</strong>을 찾아 HTML로 그려서 보내요. (`static/` 폴더는 CSS·JS처럼 Thymeleaf를 거치지 않고 **그대로** 보내는 파일을 두는 곳이라 뷰 이름과는 상관없어요.)
 
 반대로 아래 코드는 화면 없이 **데이터(객체)를 그대로** 돌려줘요.
 
@@ -504,7 +515,7 @@ public class DataController {
 ```
 
 1. `@RestController`는 <strong>`@Controller` + `@ResponseBody`</strong>예요.
-2. `@ResponseBody`가 붙으면 반환값을 화면 이름으로 해석하지 않아요. **객체를 JSON으로 바꿔서 응답 본문에 그대로** 담아요. JSON은 `{"x":10, ...}`처럼 데이터를 주고받는 텍스트 형식이에요.
+2. `@ResponseBody`가 붙으면 반환값을 화면 이름으로 해석하지 않아요. **객체를 JSON으로 바꿔서 응답 본문에 그대로** 담아요. JSON은 `{"x":10.0,"y":20.0}`처럼 데이터를 주고받는 텍스트 형식이에요. (`Point`의 `getX()`가 double을 돌려줘서 `10.0`으로 찍혀요.)
 3. 그래서 `/data`에 접속하면 HTML 화면이 아니라 데이터 글자가 보여요. 앱이나 프런트엔드에 데이터만 줄 때(REST API) 써요.
 
 비유하자면 `@Controller`는 **요리를 접시에 예쁘게 담아 내는 식당**이고, `@RestController`는 **재료만 포장해 주는 가게**예요.
@@ -636,7 +647,7 @@ public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model mod
 </form>
 ```
 
-1. `th:object="${memberDto}"`: 이 폼이 다룰 객체를 정해요. 그래서 컨트롤러가 `signup(MemberDto memberDto)`로 받아 모델에 넣어 두는 거예요.
+1. `th:object="${memberDto}"`: 이 폼이 다룰 객체를 정해요. 그래서 GET 컨트롤러가 `signup(MemberDto memberDto)`처럼 매개변수로 받아 둬요. 이렇게 받기만 해도 스프링이 모델에 `memberDto`라는 이름으로 **자동으로** 담아 줘요 (클래스명 첫 글자 소문자, 빈 이름 규칙과 같아요).
 2. `th:field="*{username}"`: `*{...}`는 <strong>"위에서 정한 객체(memberDto)의 필드"</strong>를 가리켜요. `th:field`는 input에 `id="username"`, `name="username"`, `value="(현재 값)"`을 **자동으로** 만들어요.
    - `name`이 DTO 필드명과 같아야 제출할 때 값이 DTO에 들어가요.
    - `value`가 채워져서, 검증에 실패해 다시 돌아와도 **입력한 값이 남아 있어요.**
@@ -657,10 +668,10 @@ public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model mod
 
 ---
 
-## 9. 페이징·시큐리티 문항 (모의고사 27~30번)
+## 9. 페이징·시큐리티 문항 (모의고사 18번, 27~30번)
 
-모의고사 27~30번은 앞에서 배운 내용이에요. 헷갈리면 아래 요약을 다시 보세요.
-- 27번 `PageRequest`, 최신순 정렬 → [Day 1 페이징](../day01-paging/LESSON.md)의 "시험 직전 요약"
+모의고사 18번과 27~30번은 Day 1~3에서 배운 내용이에요. 헷갈리면 아래 요약을 다시 보세요.
+- 18번 `Page`로 받으면 SQL 2번(`limit` + `count`), 27번 `PageRequest`, 최신순 정렬 → [Day 1 페이징](../day01-paging/LESSON.md)의 "시험 직전 요약"
 - 28번 CSRF 토큰 → [Day 2 시큐리티 설정](../day02-security-config/LESSON.md)의 CSRF 부분
 - 29번 로그인 처리 순서, 30번 `Principal`로 작성자 저장 → [Day 3 로그인 흐름](../day03-security-login/LESSON.md)의 1장과 4장
 
@@ -672,7 +683,7 @@ public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model mod
 - basic: `new KiaMaker()`를 직접 → **강한 결합** (바꾸려면 판매상 코드 수정)
 - interfaces: `CarMaker` 인터페이스 + 생성자/세터로 받기 → **DI (의존성 주입)**
 - annotation: `@Component("hyundai")`, `@Service`, `@Autowired` + XML `<context:component-scan>` → 스프링이 만들고 연결 = **IoC**
-- 같은 타입 빈이 2개면 **`@Qualifier("이름")`** 또는 `@Named`
+- `@Autowired`는 **타입**으로 찾고, 같은 타입 빈이 2개면 **`@Qualifier("이름")`** 또는 `@Named`로 지정 (안 하면 에러)
 - 기본 빈 이름 = 클래스명 첫 글자 소문자 (`orderManager`)
 - `@RequiredArgsConstructor` + `private final` = **생성자 주입** (권장)
 
@@ -680,9 +691,10 @@ public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model mod
 - `@Entity`, `@Id`, `@GeneratedValue(IDENTITY)` = DB auto_increment
 - `@Column(length=100, nullable=false)`, `columnDefinition="TEXT"`
 - FK(`question_id`)는 **answer 테이블** → 주인은 **Answer(`@ManyToOne`)**, `mappedBy`는 주인 아닌 쪽(`Question.answerList`)
-- `cascade = ALL` + `orphanRemoval = true` → 질문을 삭제하면 답변도 삭제
+- `cascade = ALL`(REMOVE 포함) → 질문을 삭제하면 답변도 삭제 / `orphanRemoval = true` → `answerList`에서 뺀 답변도 삭제
 - `LAZY` = 실제로 쓸 때 조회 (프록시). `@ManyToOne` 기본은 EAGER
 - `@ToString(exclude = "answerList")` = 양방향 **무한 호출(StackOverflowError) 방지**
+- Lombok: `@Getter`/`@Setter`, `@NoArgsConstructor`(JPA에 필요한 기본 생성자), `@Builder`(`builder()...build()`), `@Data`(DTO용 묶음)
 
 **Repository**
 - `JpaRepository<엔티티, PK타입>` → `save`/`findAll`/`findById`/`count`/`delete` 기본 제공

@@ -45,13 +45,13 @@
 ① 컬럼 타입을 TEXT로 지정한다 (긴 글)  ② 글자 수를 100으로 제한한다  ③ null을 금지한다  ④ unique 제약을 건다
 
 **10.** `Question`(`@OneToMany(mappedBy = "question")`)과 `Answer`(`@ManyToOne Question question`)에서 외래키(FK)를 가진 연관관계의 주인은?
-① Question  ② Answer  ③ Member  ④ 둘 다 아니다
+① Question  ② Answer  ③ 둘 다 주인이다 (양방향이므로)  ④ 둘 다 아니다
 
 **11.** `answerList`에 붙은 `cascade = CascadeType.ALL, orphanRemoval = true`의 효과는?
 ① 질문을 조회하면 답변을 항상 즉시 로딩한다
-② 답변을 삭제하면 질문도 삭제된다
+② 질문을 삭제하면 달린 답변도 함께 삭제된다
 ③ 아무 효과가 없다
-④ 질문을 삭제하면 달린 답변도 함께 삭제된다
+④ 답변을 삭제하면 질문도 삭제된다
 
 **12.** `FetchType.LAZY`에 대한 설명으로 옳은 것은?
 ① 엔티티를 조회할 때 연관 엔티티를 즉시 조인한다
@@ -60,9 +60,9 @@
 ④ 읽기 전용으로 만든다
 
 **13.** `Question`에 `@ToString(exclude = "answerList")`를 붙인 이유는?
-① 양방향 참조로 toString이 무한히 호출되는 것(StackOverflowError)을 막기 위해
+① JSON 변환을 위해
 ② answerList를 DB에 저장하지 않기 위해
-③ JSON 변환을 위해
+③ 양방향 참조로 toString이 무한히 호출되는 것(StackOverflowError)을 막기 위해
 ④ 보안을 위해
 
 **14.** `findBySubjectLike`로 제목에 "SBB"가 **포함된** 질문을 찾으려면 넘겨야 할 인자는?
@@ -74,8 +74,8 @@
 **16.** `Optional<Question> findBySubjectAndContent(String subject, String content);`에 대한 설명으로 옳은 것은?
 ① SQL을 직접 작성해야 동작한다
 ② 컴파일 에러가 난다
-③ 메서드 이름을 분석해 `where subject=? and content=?` 쿼리를 만든다
-④ 전체를 조회한 뒤 자바에서 거른다
+③ 전체를 조회한 뒤 자바에서 거른다
+④ 메서드 이름을 분석해 `where subject=? and content=?` 쿼리를 만든다
 
 **17.** `spring.jpa.hibernate.ddl-auto: update`의 의미는?
 ① 실행할 때마다 테이블을 삭제하고 새로 만든다
@@ -83,8 +83,11 @@
 ③ 아무것도 하지 않는다
 ④ 엔티티와 테이블이 다르면 에러만 낸다
 
-**18.** `show-sql: true` 설정의 효과는?
-① 실행되는 SQL을 콘솔에 출력한다  ② SQL 실행을 막는다  ③ SQL을 화면에 표시한다  ④ SQL을 파일로 저장한다
+**18.** `show-sql: true`를 켜 두고 `questionRepository.findAll(pageable)`(반환 타입 `Page<Question>`)을 한 번 호출하면 콘솔에 SQL이 2개 찍힌다. 두 SQL로 옳은 것은?
+① 한 페이지 분량(10개)만 가져오는 `select ... limit` + 전체 개수를 세는 `select count(*)`
+② 질문을 가져오는 select + 답변을 가져오는 select
+③ 질문을 저장하는 insert + 질문을 가져오는 select
+④ 현재 페이지 select + 다음 페이지를 미리 가져오는 select
 
 **19.** `@RestController`의 메서드가 `Point` 객체를 반환하면?
 ① `point.html`을 렌더링한다
@@ -93,9 +96,9 @@
 ④ 객체를 JSON으로 바꿔 응답 본문에 담는다
 
 **20.** `@Controller`의 메서드가 `return "question/list";`를 하면?
-① `/question/list` URL로 리다이렉트한다
+① `templates/question/list.html`을 렌더링한다
 ② "question/list" 문자열을 그대로 응답한다
-③ `templates/question/list.html`을 렌더링한다
+③ `/question/list` URL로 리다이렉트한다
 ④ `static/question/list.html`을 보낸다
 
 **21.** `layout:decorate="~{layouts/layout}"`과 `layout:fragment="content"`의 의미는?
@@ -111,7 +114,7 @@
 ④ HTTP 응답 헤더를 설정한다
 
 **23.** `@GetMapping("/{id}")`에서 경로의 id 값을 받는 어노테이션은?
-① `@RequestParam("id")`  ② `@RequestBody`  ③ `@ModelAttribute("id")`  ④ `@PathVariable("id")`
+① `@RequestParam("id")`  ② `@RequestBody`  ③ `@PathVariable("id")`  ④ `@ModelAttribute("id")`
 
 **24.** 질문 등록 후 `return "redirect:/question/list";`를 하면?
 ① 서버 내부에서 이동하고 URL은 그대로다
@@ -127,9 +130,9 @@
 
 **26.** `@SpringBootTest`에 대한 설명으로 옳은 것은?
 ① 스프링 없이 순수 자바로 테스트한다
-② 스프링 컨테이너를 띄우고 빈을 `@Autowired`로 받아 테스트한다
+② 테스트를 건너뛴다
 ③ 애플리케이션을 배포한다
-④ 테스트를 건너뛴다
+④ 스프링 컨테이너를 띄우고 빈을 `@Autowired`로 받아 테스트한다
 
 **27.** 최신 글 순서로 한 페이지에 10개씩 보여 주는 `Pageable`은?
 ① `PageRequest.of(1, 10)`
@@ -137,7 +140,7 @@
 ③ `PageRequest.of(10, 0, Sort.by(Sort.Order.desc("created")))`
 ④ `PageRequest.of(page, 10, Sort.by(Sort.Order.desc("created")))`
 
-**28.** CSRF 보호가 켜진 상태에서 POST 폼에 넣어야 하는 것은?
+**28.** CSRF 보호가 켜진 상태에서 `th:action` **없이** 작성한 POST 폼(예: `answer/modifyForm.html`)에 직접 넣어야 하는 것은?
 ① `<input name="csrf" value="true">`
 ② 쿠키 삭제 코드
 ③ `<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">`

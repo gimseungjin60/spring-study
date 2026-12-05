@@ -133,7 +133,7 @@ public Page<Question> getList(int page) {
    - 두 번째 `10`: 한 페이지에 몇 개씩 보여 줄지 (**페이지 크기, size**)
    - 세 번째 `Sort...`: 어떤 순서로 정렬할지
 3. `Sort.by(Sort.Order.desc("created"))`: `created`(작성일시) 기준 <strong>내림차순(desc)</strong>이에요. 최근 날짜가 위로 오니까 **최신 글이 맨 위**에 와요. 오름차순은 `asc`예요.
-   - 여기서 `"created"`는 DB의 컬럼 이름이 아니라 **자바 엔티티의 필드 이름**이에요. `Question`이 상속하는 `BaseTimeEntity`에 `private LocalDateTime created;`라는 필드가 있어요. JPA는 필드 이름을 보고 알아서 SQL로 바꿔 줘요.
+   - 여기서 `"created"`는 DB의 컬럼 이름이 아니라 **자바 엔티티의 필드 이름**이에요. `Question`이 상속하는 `BaseEntity`의 부모 클래스 `BaseTimeEntity`에 `private LocalDateTime created;`라는 필드가 있어요. JPA는 필드 이름을 보고 알아서 SQL로 바꿔 줘요.
    - 참고로 교재에 주석 처리된 `PageRequest.of(page, 10, Sort.Direction.DESC, "created")`도 완전히 같은 뜻이에요. 표현만 다를 뿐이에요.
 4. `questionRepository.findAll(pageable)`: 주문서를 창고 관리인에게 건네요.
 
@@ -151,9 +151,9 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
 
 1. `extends JpaRepository<Question, Long>`: "나는 `Question` 엔티티를 다루고, 기본키(id) 타입은 `Long`이야"라고 선언한 거예요.
 2. 스프링 데이터 JPA는 프로그램이 시작될 때 이 인터페이스를 보고 **구현 클래스를 자동으로 만들어 줘요.** 그래서 우리는 인터페이스만 써도 돼요.
-3. `Page<Question> findAll(Pageable pageable);`: 사실 이 줄은 **지워도 동작해요.** `JpaRepository`가 이미 `findAll(Pageable)`을 가지고 있기 때문이에요(부모 인터페이스인 `PagingAndSortingRepository`로부터 물려받음). 교수님이 수업에서 눈에 보이게 하려고 적어 둔 거예요.
+3. `Page<Question> findAll(Pageable pageable);`: 사실 이 줄은 **지워도 동작해요.** `JpaRepository`가 이미 `findAll(Pageable)`을 가지고 있기 때문이에요(상위 인터페이스인 `PagingAndSortingRepository`로부터 물려받음). 교수님이 수업에서 눈에 보이게 하려고 적어 둔 거예요.
 
-`findAll(pageable)`이 호출되면 JPA는 주문서를 보고 **SQL을 2번** 실행해요. (`application.yml`에 `show-sql: true`가 켜져 있어서, 앱을 실행하면 콘솔에서 실제로 볼 수 있어요.)
+`findAll(pageable)`이 호출되면 JPA는 주문서를 보고 **SQL을 2번** 실행해요. (`application.yml`에 `show-sql: true`가 켜져 있어서, 앱을 실행하면 콘솔에서 실제로 볼 수 있어요. 단, 콘솔에는 숫자 대신 `?`가 찍히고 `limit ?, ?`처럼 모양이 조금 다를 수 있어요. 뜻은 아래와 같아요.)
 
 **첫 번째 SQL: 이번 페이지 내용 가져오기**
 ```sql
@@ -173,6 +173,8 @@ select count(*) from question
 ```
 - 페이지 버튼을 그리려면 "전체가 몇 페이지인지"를 알아야 해요. 그래서 전체 개수(305)를 따로 세요.
 - 반환 타입이 `Page`라서 이 count 쿼리가 실행돼요. 반환 타입이 그냥 `List`면 count 없이 1번만 실행돼요.
+- (참고) 실제 콘솔에는 이 2개 **뒤에도** `select ... from answer`, `select ... from member` 같은 SQL이 줄줄이 더 찍혀요. 목록 화면(`list.html`)이 글마다 답변 수(`question.answerList`)와 작성자(`question.author`)를 꺼낼 때, 그 순간에 추가로 조회하기 때문이에요(LAZY 로딩, Day 4 그림 5). 페이징이 실행하는 SQL은 여전히 2번이에요.
+- (참고) 마지막 페이지처럼 가져온 글이 10개보다 적으면 JPA가 전체 개수를 계산으로 알 수 있어서 count를 생략하기도 해요. 시험에서 "Page로 받으면 SQL 몇 번?"이라고 물으면 답은 **2번**이에요.
 
 ➡️ **넘기는 것:** DB에서 받은 질문 10줄 + 전체 개수 305 → JPA가 이것을 `Page<Question>` 객체 하나로 포장
 
@@ -260,7 +262,7 @@ return "question/list";
 
 > **글 번호 = 전체 개수 − (앞 페이지들에 있던 글 수) − (이 페이지에서 몇 번째 줄인지)**
 
-- `paging.getTotalElements`: 전체 개수 305 (`paging.totalElements`라고 써도 같은 값이에요)
+- `paging.getTotalElements`: 전체 개수 305. 괄호가 없지만 스프링이 같은 이름의 메서드 `getTotalElements()`를 찾아 호출해 줘요. getter 규칙대로 `paging.totalElements`라고 써도 같은 값이에요.
 - `paging.number * paging.size`: 앞 페이지들에 있던 글 수예요. page=2면 앞에 0, 1페이지가 있으니 2 × 10 = 20개예요.
 - `loop.index`: 이 페이지 안에서 몇 번째 줄인지예요 (0부터).
 
@@ -284,7 +286,7 @@ return "question/list";
 
 ### 4-2. 페이지 버튼: 왜 `1~10`, `11~20`처럼 10개씩 끊어서 보여 줄까요?
 
-전체가 31페이지면 버튼 31개를 한 줄에 다 그리면 너무 길어요. 그래서 **10개씩 묶어서** 보여 줘요. 지금 13페이지(번호로 page=12)를 보고 있다면 `11 12 13 … 20` 버튼만 보이는 식이에요.
+전체가 31페이지면 버튼 31개를 한 줄에 다 그리면 너무 길어요. 그래서 **10개씩 묶어서** 보여 줘요. 지금 14페이지(번호로 page=13)를 보고 있다면 `11 12 13 … 20` 버튼만 보이는 식이에요.
 
 ![그림 4. 페이지 버튼 묶음](img/04-buttons.svg)
 
@@ -307,7 +309,7 @@ return "question/list";
 **endPage = startPage + 9, 단 전체 페이지를 넘으면 마지막 페이지에서 멈춤**
 - 보통은 startPage + 9예요 (10개 묶음). page=13이면 10 + 9 = **19**예요.
 - 그런데 마지막 묶음은 10개가 안 될 수 있어요. 전체가 31페이지(번호 0~30)인데 startPage=30이면, 30+9=39까지 그리면 안 되겠죠. 그래서 `startPage + 9 < totalPages`가 아니면 `totalPages - 1`(=30, 마지막 페이지 번호)로 잘라요.
-- 앞의 `(paging.totalPages == 0) ? 1 : …`은 글이 하나도 없을 때를 위한 예외 처리예요.
+- 앞의 `(paging.totalPages == 0) ? 1 : …`은 글이 하나도 없을 때를 위한 예외 처리예요. 사실 버튼 영역 전체가 `<div th:if="${!paging.isEmpty()}">` 안에 들어 있어서, 글이 없으면 버튼 자체를 그리지 않아요. (`th:if`는 조건이 참일 때만 그 태그를 그리는 문법이에요.)
 
 **화면에 보이는 숫자는 +1을 해요.** 내부 번호는 0부터지만 사람은 1부터 세니까요. 버튼은 이렇게 만들어요.
 
@@ -359,7 +361,7 @@ startPage = (27/10)×10 = 2×10 = 20, endPage = 20+9 = 29 (29 < 31이라 그대�
 
 ![그림 5. 버튼 클릭에서 다시 요청까지](img/05-click.svg)
 
-①~④를 따라가 보세요. 버튼 속에 숨겨 둔 값(2)이 JS를 거쳐 hidden input으로 옮겨지고, 폼이 제출되면서 `?page=2` 주소가 만들어져요. 점선 화살표처럼 그림 1의 ①로 되돌아가요. 필요한 부품은 세 개이고, 하나씩 코드로 볼게요.
+①~④를 따라가 보세요. 버튼 속에 숨겨 둔 값(2)이 JS를 거쳐 hidden input으로 옮겨지고, 폼이 제출되면서 `?page=2` 주소가 만들어져요. 점선 화살표처럼 그림 1의 ①로 되돌아가요. (그림은 **올바르게 동작할 때**의 모습이에요. 교수님 코드에는 그림과 다른 곳이 한 군데 있는데, 아래 🐞에서 찾아봐요.) 필요한 부품은 세 개이고, 하나씩 코드로 볼게요.
 
 **부품 1: 버튼에 숨겨 둔 페이지 번호 (`data-*` 속성)**
 ```html
@@ -422,6 +424,7 @@ MySQL이 켜져 있고 앱을 실행할 수 있을 때만 해 보세요. 시험�
 - 흐름: 주소 `"2"`(문자열) → `@RequestParam int page`(숫자) → `PageRequest.of(page, size, sort)` → `findAll(pageable)` → **SQL 2번** → `Page` → `model.addAttribute("paging", …)` → `templates/question/list.html`
 - `PageRequest.of(page, 10, Sort.by(Sort.Order.desc("created")))`: **page는 0부터**, `"created"`는 **엔티티 필드명**, `desc` = 최신순
 - `@RequestParam(value="page", defaultValue="0")`: defaultValue가 없는데 값도 없으면 **400**
+- `Pageable` = 요청 주문서(입력: page, size, sort), `Page` = 결과 상자(출력: 내용 + 페이지 정보)
 - `findAll(Pageable)`은 `JpaRepository`가 이미 제공 (선언을 지워도 동작)
 - offset = page × size, totalPages = 전체 ÷ size **올림**
 - `Page` 메서드: `getContent`, `getNumber`, `getSize`, `getTotalElements`, `getTotalPages`, `hasPrevious`, `hasNext`, `isEmpty`
@@ -430,6 +433,7 @@ MySQL이 켜져 있고 앱을 실행할 수 있을 때만 해 보세요. 시험�
 - 글 번호 = `totalElements − number×size − loop.index`
 - `startPage = (number/10)×10` (정수 나눗셈), `endPage = min(startPage+9, totalPages−1)`, 화면 숫자는 `+1`
 - `th:classappend` = 덧붙이기, `th:class` = 덮어쓰기
+- 이전 버튼 비활성 = `!paging.hasPrevious`, 다음 버튼 비활성 = `!paging.hasNext`, 버튼 영역은 `th:if="${!paging.isEmpty()}"`일 때만 그림
 - `th:data-page` → `data-page` → JS에서는 `dataset.page`
 
 📖 더 보고 싶다면 (공식 문서): Spring Data JPA, Paging and Sorting

@@ -1,4 +1,4 @@
-# Day 3 퀴즈: 로그인 흐름과 권한 (객관식 15문항 · 40분)
+# Day 3 퀴즈: 로그인 흐름과 권한 (객관식 17문항 · 45분)
 
 **1.** 로그인할 때 우리가 직접 구현해서 DB에서 회원을 조회하는 메서드는?
 ① `matches`  ② `encode`  ③ `loadUserByUsername`  ④ `getCurrentAuditor`
@@ -15,17 +15,17 @@
 **4.** `loadUserByUsername`의 반환 타입은?
 ① `Member`  ② `UserDetails`  ③ `MemberDto`  ④ `Principal`
 
-**5.** 로그인에 실패하면 어떻게 되는가? (`failureUrl("/member/login/error")`)
-① `/member/login/error`로 이동하고, `loginError`가 `loginErrorMsg`를 모델에 담아 로그인 화면을 다시 보여 준다
-② 500 에러가 난다
-③ 회원가입 페이지로 이동한다
-④ `/`로 이동한다
+**5.** 교수님 코드에서 로그인에 실패했을 때 일어나는 일로 옳은 것은?
+① 시큐리티가 `failureUrl`인 `/member/login/error`로 보내고, `loginError()`가 `loginErrorMsg`를 모델에 담아 로그인 화면을 다시 보여 준다
+② `MemberController`의 `@PostMapping("/login")` 메서드가 실패를 감지해서 에러 문구를 모델에 담는다
+③ 아이디가 없으면 "없는 아이디입니다", 비밀번호가 틀리면 "비밀번호가 틀렸습니다"로 구분해서 보여 준다
+④ `UsernameNotFoundException`이 처리되지 않아 500 에러 화면이 나온다
 
 **6.** 교수님 코드에서 아이디가 `"admin"`인 사용자에게 부여되는 권한 문자열은?
 ① `ADMIN`  ② `admin`  ③ `ROLE_ADMIN`  ④ `ROLE_USER`
 
 **7.** `hasRole('ADMIN')`과 같은 의미의 표현은?
-① `hasRole('ROLE_ROLE_ADMIN')`  ② `isAuthenticated()`  ③ `hasAuthority('ADMIN')`  ④ `hasAuthority('ROLE_ADMIN')`
+① `hasRole('admin')`  ② `isAuthenticated()`  ③ `hasAuthority('ADMIN')`  ④ `hasAuthority('ROLE_ADMIN')`
 
 **8.** 컨트롤러 메서드의 `@PreAuthorize`가 동작하려면 필요한 설정은?
 ① `@EnableJpaAuditing`  ② `@EnableMethodSecurity(prePostEnabled = true)`  ③ `@EnableWebMvc`  ④ `csrf.disable()`
@@ -63,12 +63,21 @@
 ③ DB 트리거
 ④ `MemberDto`
 
+**16.** `ROLE_USER` 권한만 가진 `hong`이 **로그인한 상태로** `@PreAuthorize("hasRole('ADMIN')")`가 붙은 메서드를 호출하면?
+① 로그인 페이지로 리다이렉트된다  ② 메서드가 정상 실행된다  ③ 404 Not Found  ④ 403 Forbidden
+
+**17.** 이 프로젝트의 로그아웃에 대한 설명으로 옳은 것은?
+① 헤더의 로그아웃 링크는 시큐리티 기본 로그아웃 기능(`POST /logout`)을 호출한다
+② `GET /member/logout`을 `MemberController`가 받아 `SecurityContextLogoutHandler`로 세션을 무효화하고 SecurityContext를 비운다
+③ 로그아웃해도 세션은 그대로 남고, 화면의 메뉴만 바뀐다
+④ 로그아웃은 `loadUserByUsername`이 처리한다
+
 ---
 
 ## 답안표
 
-| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-|   |   |   |   |   |   |   |   |   |    |    |    |    |    |    |
+| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+|   |   |   |   |   |   |   |   |   |    |    |    |    |    |    |    |    |
 
-점수: __ / 15
+점수: __ / 17
