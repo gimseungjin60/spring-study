@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="356" viewBox="0 0 880 356" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="356" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 2. 305개 글을 10개씩 자르면: page=2는 어디일까?</text>
+
+  <text x="20" y="58" font-size="13" fill="#6b7280">최신순(created desc)으로 줄 세운 상태  ← 최신 글</text>
+  <text x="860" y="58" font-size="13" fill="#6b7280" text-anchor="end">오래된 글 →</text>
+
+  <!-- skip bracket -->
+  <path d="M22,108 L22,98 L293,98 L293,108" fill="none" stroke="#9ca3af" stroke-width="2"/>
+  <text x="157" y="90" font-size="14" font-weight="bold" fill="#6b7280" text-anchor="middle">offset 20 : 앞의 20개는 건너뛰기</text>
+  <!-- limit bracket -->
+  <path d="M312,108 L312,98 L438,98 L438,108" fill="none" stroke="#10b981" stroke-width="2"/>
+  <text x="375" y="90" font-size="14" font-weight="bold" fill="#059669" text-anchor="middle">limit 10 : 10개만</text>
+
+  <g font-size="14" text-anchor="middle">
+    <rect x="20" y="116" width="130" height="72" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+    <text x="85" y="144" font-weight="bold" fill="#6b7280">page 0</text>
+    <text x="85" y="170" font-size="13" fill="#6b7280">305 ~ 296번 글</text>
+
+    <rect x="165" y="116" width="130" height="72" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+    <text x="230" y="144" font-weight="bold" fill="#6b7280">page 1</text>
+    <text x="230" y="170" font-size="13" fill="#6b7280">295 ~ 286번 글</text>
+
+    <rect x="310" y="116" width="130" height="72" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="3"/>
+    <text x="375" y="144" font-weight="bold" fill="#047857">page 2</text>
+    <text x="375" y="170" font-size="13" fill="#047857">285 ~ 276번 글</text>
+
+    <rect x="455" y="116" width="130" height="72" rx="8" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="520" y="144" font-weight="bold" fill="#111827">page 3</text>
+    <text x="520" y="170" font-size="13" fill="#111827">275 ~ 266번 글</text>
+
+    <text x="640" y="158" font-size="22" fill="#6b7280">· · ·</text>
+
+    <rect x="695" y="116" width="165" height="72" rx="8" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="777" y="144" font-weight="bold" fill="#111827">page 30 (마지막)</text>
+    <text x="777" y="170" font-size="13" fill="#111827">5 ~ 1번 글 (5개뿐)</text>
+  </g>
+
+  <line x1="375" y1="192" x2="375" y2="222" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+  <text x="390" y="214" font-size="13" fill="#047857">이 10개만 DB에서 꺼내 와요</text>
+
+  <rect x="20" y="236" width="840" height="100" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+  <text x="40" y="266" font-size="15" fill="#111827"><tspan font-weight="bold">offset</tspan> (건너뛸 개수) = page × size = 2 × 10 = <tspan font-weight="bold">20</tspan></text>
+  <text x="40" y="294" font-size="15" fill="#111827"><tspan font-weight="bold">limit</tspan> (가져올 개수) = size = <tspan font-weight="bold">10</tspan></text>
+  <text x="40" y="322" font-size="15" fill="#111827"><tspan font-weight="bold">totalPages</tspan> = 305 ÷ 10 = 30.5 → 남은 5개도 한 페이지 필요 → 올림해서 <tspan font-weight="bold">31</tspan> (page 0 ~ page 30)</text>
+</svg>

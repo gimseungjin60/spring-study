@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="300" viewBox="0 0 880 300" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="300" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 5. "3" 버튼을 누르면 어떻게 다시 요청이 갈까?</text>
+
+  <g font-size="14" fill="#111827">
+    <rect x="20" y="60" width="190" height="130" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="34" y="86" font-weight="bold">① 버튼 클릭</text>
+    <text x="34" y="114" font-family="Consolas, monospace" font-size="12">&lt;a data-page="2"&gt;</text>
+    <text x="34" y="132" font-family="Consolas, monospace" font-size="12">    3&lt;/a&gt;</text>
+    <text x="34" y="160" font-size="13" fill="#374151">화면 글자는 3,</text>
+    <text x="34" y="179" font-size="13" fill="#374151">숨은 값은 2 (page)</text>
+
+    <rect x="240" y="60" width="190" height="130" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="254" y="86" font-weight="bold">② JS가 숨은 값 읽기</text>
+    <text x="254" y="114" font-family="Consolas, monospace" font-size="12">this.dataset.page</text>
+    <text x="254" y="132" font-family="Consolas, monospace" font-size="12">  → "2"</text>
+    <text x="254" y="160" font-size="13" fill="#374151">data-page 의 이름과</text>
+    <text x="254" y="179" font-size="13" fill="#374151">dataset.page 가 같아야 함</text>
+
+    <rect x="460" y="60" width="190" height="130" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="474" y="86" font-weight="bold">③ hidden input에 넣기</text>
+    <text x="474" y="114" font-family="Consolas, monospace" font-size="12">&lt;input name="page"</text>
+    <text x="474" y="132" font-family="Consolas, monospace" font-size="12">       value="2"&gt;</text>
+    <text x="474" y="160" font-size="13" fill="#374151">화면에 안 보이는</text>
+    <text x="474" y="179" font-size="13" fill="#374151">폼의 입력칸</text>
+
+    <rect x="680" y="60" width="180" height="130" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="694" y="86" font-weight="bold">④ 폼 GET 제출</text>
+    <text x="694" y="114" font-family="Consolas, monospace" font-size="12">/question/list</text>
+    <text x="694" y="132" font-family="Consolas, monospace" font-size="12">   ?page=2</text>
+    <text x="694" y="160" font-size="13" fill="#374151">name="page" 가</text>
+    <text x="694" y="179" font-size="13" fill="#374151">쿼리스트링 이름이 됨</text>
+  </g>
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="212" y1="125" x2="236" y2="125"/>
+    <line x1="432" y1="125" x2="456" y2="125"/>
+    <line x1="652" y1="125" x2="676" y2="125"/>
+  </g>
+
+  <path d="M770,194 L770,230 L115,230 L115,200" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#a)"/>
+  <text x="440" y="252" font-size="14" fill="#111827" text-anchor="middle">컨트롤러의 @RequestParam("page") 가 2를 받아서 → 그림 1의 ①부터 다시 시작</text>
+  <text x="440" y="282" font-size="13" fill="#6b7280" text-anchor="middle">규칙: data-OOO ↔ dataset.OOO (data- 뒤의 이름이 그대로 dataset 뒤의 이름이 돼요)</text>
+</svg>

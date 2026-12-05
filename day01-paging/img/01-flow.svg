@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="640" viewBox="0 0 880 640" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="640" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 1. /question/list?page=2 요청이 화면이 되기까지</text>
+
+  <text x="210" y="66" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="middle">요청: 들어가는 길 ↓</text>
+  <text x="670" y="66" font-size="15" font-weight="bold" fill="#059669" text-anchor="middle">응답: 나오는 길 ↑</text>
+
+  <!-- left column: request -->
+  <g font-size="14" fill="#111827">
+    <rect x="20" y="80" width="380" height="84" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="106" font-weight="bold">① 브라우저 (손님)</text>
+    <text x="36" y="130" font-family="Consolas, monospace" font-size="13">GET /question/list?page=2</text>
+    <text x="36" y="153" fill="#047857">들고 가는 것: 글자 "2" (문자열)</text>
+
+    <rect x="20" y="194" width="380" height="84" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="220" font-weight="bold">② QuestionController (홀 직원)</text>
+    <text x="36" y="244" font-family="Consolas, monospace" font-size="13">@RequestParam int page</text>
+    <text x="36" y="267" fill="#047857">바뀐 모양: 숫자 2 (스프링이 자동 변환)</text>
+
+    <rect x="20" y="308" width="380" height="84" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="334" font-weight="bold">③ QuestionService (주방장)</text>
+    <text x="36" y="358" font-family="Consolas, monospace" font-size="13">PageRequest.of(2, 10, 최신순)</text>
+    <text x="36" y="381" fill="#047857">바뀐 모양: 주문서 Pageable</text>
+
+    <rect x="20" y="422" width="380" height="84" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="448" font-weight="bold">④ QuestionRepository (창고 관리인)</text>
+    <text x="36" y="472" font-family="Consolas, monospace" font-size="13">findAll(pageable)</text>
+    <text x="36" y="495" fill="#047857">하는 일: 주문서를 SQL 2개로 바꿔 DB에 보냄</text>
+  </g>
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="210" y1="164" x2="210" y2="190"/>
+    <line x1="210" y1="278" x2="210" y2="304"/>
+    <line x1="210" y1="392" x2="210" y2="418"/>
+    <line x1="210" y1="506" x2="210" y2="534"/>
+  </g>
+
+  <!-- DB -->
+  <rect x="20" y="538" width="840" height="86" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+  <text x="36" y="564" font-size="14" font-weight="bold" fill="#111827">MySQL DB (창고): SQL을 2번 실행해요</text>
+  <text x="36" y="588" font-size="13" font-family="Consolas, monospace" fill="#111827">SQL①  select ... order by created desc limit 10 offset 20   → 질문 10개</text>
+  <text x="36" y="611" font-size="13" font-family="Consolas, monospace" fill="#111827">SQL②  select count(*) from question                         → 305</text>
+
+  <!-- right column: response -->
+  <g font-size="14" fill="#111827">
+    <rect x="480" y="422" width="380" height="84" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="496" y="448" font-weight="bold">⑤ 결과 상자 Page&lt;Question&gt;</text>
+    <text x="496" y="472" font-size="13">content = 질문 10개, number = 2, size = 10</text>
+    <text x="496" y="495" font-size="13">totalElements = 305, totalPages = 31</text>
+
+    <rect x="480" y="308" width="380" height="84" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="496" y="334" font-weight="bold">⑥ QuestionController (쟁반에 담기)</text>
+    <text x="496" y="358" font-family="Consolas, monospace" font-size="13">model.addAttribute("paging", paging)</text>
+    <text x="496" y="381" font-family="Consolas, monospace" font-size="13">return "question/list"</text>
+
+    <rect x="480" y="194" width="380" height="84" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="496" y="220" font-weight="bold">⑦ Thymeleaf (플레이팅)</text>
+    <text x="496" y="244" font-size="13">templates/question/list.html 에서</text>
+    <text x="496" y="267" font-size="13">${paging} 을 꺼내 표와 버튼을 그림</text>
+
+    <rect x="480" y="80" width="380" height="84" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="496" y="106" font-weight="bold">브라우저 화면 (손님이 받은 음식)</text>
+    <text x="496" y="130" font-size="13">완성된 HTML: 질문 10줄 + 페이지 버튼</text>
+    <text x="496" y="153" font-size="13" fill="#6b7280">버튼을 누르면 다시 ①로 (그림 5)</text>
+  </g>
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="670" y1="538" x2="670" y2="510"/>
+    <line x1="670" y1="422" x2="670" y2="396"/>
+    <line x1="670" y1="308" x2="670" y2="282"/>
+    <line x1="670" y1="194" x2="670" y2="168"/>
+  </g>
+</svg>

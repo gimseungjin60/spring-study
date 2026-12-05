@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="470" viewBox="0 0 880 470" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <rect width="880" height="470" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 3. 글 번호 공식: page=2 화면의 번호는 이렇게 계산돼요</text>
+
+  <!-- formula -->
+  <rect x="20" y="52" width="840" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="440" y="93" font-size="22" font-weight="bold" text-anchor="middle" fill="#111827">번호 = <tspan fill="#2563eb">305</tspan> − <tspan fill="#d97706">20</tspan> − <tspan fill="#059669">loop.index</tspan></text>
+
+  <!-- legend -->
+  <g font-size="14">
+    <rect x="20" y="132" width="270" height="96" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="158" font-weight="bold" fill="#2563eb">305 = 전체 글 수</text>
+    <text x="36" y="182" font-family="Consolas, monospace" font-size="13" fill="#111827">paging.totalElements</text>
+    <text x="36" y="207" font-size="13" fill="#374151">가장 최신 글의 번호가 돼요</text>
+
+    <rect x="305" y="132" width="270" height="96" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="321" y="158" font-weight="bold" fill="#d97706">20 = 앞 페이지들의 글 수</text>
+    <text x="321" y="182" font-family="Consolas, monospace" font-size="13" fill="#111827">paging.number × paging.size</text>
+    <text x="321" y="207" font-size="13" fill="#374151">= 2 × 10 (page 0, 1에 있던 글)</text>
+
+    <rect x="590" y="132" width="270" height="96" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="606" y="158" font-weight="bold" fill="#059669">loop.index = 몇 번째 줄</text>
+    <text x="606" y="182" font-family="Consolas, monospace" font-size="13" fill="#111827">th:each 의 반복 상태 변수</text>
+    <text x="606" y="207" font-size="13" fill="#374151">0부터 시작 (count는 1부터)</text>
+  </g>
+
+  <!-- table -->
+  <g font-size="14" fill="#111827">
+    <rect x="120" y="248" width="640" height="34" fill="#1f2937"/>
+    <text x="220" y="271" fill="#ffffff" font-weight="bold" text-anchor="middle">화면의 줄</text>
+    <text x="420" y="271" fill="#ffffff" font-weight="bold" text-anchor="middle">계산</text>
+    <text x="640" y="271" fill="#ffffff" font-weight="bold" text-anchor="middle">화면에 보이는 번호</text>
+
+    <rect x="120" y="282" width="640" height="32" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="220" y="303" text-anchor="middle">첫째 줄 (index <tspan fill="#059669" font-weight="bold">0</tspan>)</text>
+    <text x="420" y="303" text-anchor="middle"><tspan fill="#2563eb">305</tspan> − <tspan fill="#d97706">20</tspan> − <tspan fill="#059669">0</tspan></text>
+    <text x="640" y="303" text-anchor="middle" font-weight="bold">285</text>
+
+    <rect x="120" y="314" width="640" height="32" fill="#f9fafb" stroke="#e5e7eb"/>
+    <text x="220" y="335" text-anchor="middle">둘째 줄 (index <tspan fill="#059669" font-weight="bold">1</tspan>)</text>
+    <text x="420" y="335" text-anchor="middle"><tspan fill="#2563eb">305</tspan> − <tspan fill="#d97706">20</tspan> − <tspan fill="#059669">1</tspan></text>
+    <text x="640" y="335" text-anchor="middle" font-weight="bold">284</text>
+
+    <rect x="120" y="346" width="640" height="32" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="220" y="367" text-anchor="middle">셋째 줄 (index <tspan fill="#059669" font-weight="bold">2</tspan>)</text>
+    <text x="420" y="367" text-anchor="middle"><tspan fill="#2563eb">305</tspan> − <tspan fill="#d97706">20</tspan> − <tspan fill="#059669">2</tspan></text>
+    <text x="640" y="367" text-anchor="middle" font-weight="bold">283</text>
+
+    <rect x="120" y="378" width="640" height="26" fill="#f9fafb" stroke="#e5e7eb"/>
+    <text x="440" y="396" text-anchor="middle" fill="#6b7280">⋮</text>
+
+    <rect x="120" y="404" width="640" height="32" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="220" y="425" text-anchor="middle">열째 줄 (index <tspan fill="#059669" font-weight="bold">9</tspan>)</text>
+    <text x="420" y="425" text-anchor="middle"><tspan fill="#2563eb">305</tspan> − <tspan fill="#d97706">20</tspan> − <tspan fill="#059669">9</tspan></text>
+    <text x="640" y="425" text-anchor="middle" font-weight="bold">276</text>
+  </g>
+  <text x="440" y="458" font-size="13" fill="#6b7280" text-anchor="middle">그림 2의 page 2 칸(285 ~ 276번 글)과 정확히 같은 번호가 나와요</text>
+</svg>
