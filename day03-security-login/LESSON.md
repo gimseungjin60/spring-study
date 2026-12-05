@@ -627,11 +627,11 @@ public class AuditorAwareImpl implements AuditorAware<String> {
 #### ① 로그인 흐름: 순서를 묻는 문제 대비
 
 ```text
-폼 POST /member/login          (이걸 받는 컨트롤러 메서드는 없음)
+폼 POST /member/login  (이걸 받는 컨트롤러 메서드는 없음)
  → CSRF 확인
  → 로그인 필터 (UsernamePasswordAuthenticationFilter)
  → AuthenticationManager
- → ★ 우리 코드: loadUserByUsername(username)   아이디만 받아 DB 조회
+ → ★ 우리 코드: loadUserByUsername(username)  (아이디만 받아 DB 조회)
  → 시큐리티가 passwordEncoder.matches로 비밀번호 비교
  → 성공: SecurityContext에 넣고 세션에 저장 (브라우저는 JSESSIONID 쿠키)
    실패: failureUrl("/member/login/error") → loginError()가 loginErrorMsg를 담아 로그인 화면
@@ -670,8 +670,8 @@ public class AuditorAwareImpl implements AuditorAware<String> {
 
 ```text
 Principal principal
- → principal.getName()            "hong" (username 문자열)
- → memberService.getMember("hong") Member 엔티티
+ → principal.getName()  ("hong", username 문자열)
+ → memberService.getMember("hong")  (Member 엔티티)
  → question.author 에 연결
 ```
 

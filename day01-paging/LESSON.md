@@ -425,13 +425,13 @@ MySQL이 켜져 있고 앱을 실행할 수 있을 때만 해 보세요. 시험�
 #### ① 흐름: 순서를 묻는 문제 대비
 
 ```text
-주소 ?page=2                       "2" (글자)
- → 컨트롤러  @RequestParam int page  2 (숫자)
- → 서비스    PageRequest.of(2, 10, 최신순)   = Pageable (주문서)
- → 리포지토리 findAll(pageable)            = SQL 2번 (10개 + count)
- → Page<Question>                         = 결과 상자
- → model.addAttribute("paging", …)
- → templates/question/list.html
+주소 ?page=2  ("2"는 글자)
+ → 컨트롤러: @RequestParam int page  (숫자 2로 받음)
+ → 서비스: PageRequest.of(2, 10, 최신순)  (= Pageable, 주문서)
+ → 리포지토리: findAll(pageable)  (= SQL 2번: 10개 + count)
+ → Page<Question>  (= 결과 상자)
+ → 컨트롤러: model.addAttribute("paging", …)
+ → 화면: templates/question/list.html
 ```
 
 #### ② 꼭 외울 숫자와 공식
