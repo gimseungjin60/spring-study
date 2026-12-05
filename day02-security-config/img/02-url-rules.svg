@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="520" viewBox="0 0 880 520" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="520" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 2. URL 규칙은 위에서부터, 처음 맞는 하나만 적용</text>
+
+  <text x="135" y="66" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="middle">들어온 요청 (예시)</text>
+  <text x="580" y="66" font-size="14" font-weight="bold" fill="#b45309" text-anchor="middle">authorizeHttpRequests 규칙 (검사 순서 ↓)</text>
+
+  <!-- rules -->
+  <g font-size="13" fill="#111827">
+    <rect x="300" y="80" width="560" height="48" rx="8" fill="#fff7e6" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="316" y="109" font-family="Consolas, monospace"><tspan font-family="Malgun Gothic, sans-serif">①</tspan> requestMatchers("/css/**", "/js/**")</text>
+    <rect x="300" y="140" width="560" height="48" rx="8" fill="#fff7e6" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="316" y="169" font-family="Consolas, monospace"><tspan font-family="Malgun Gothic, sans-serif">②</tspan> requestMatchers("/")</text>
+    <rect x="300" y="200" width="560" height="48" rx="8" fill="#fff7e6" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="316" y="229" font-family="Consolas, monospace"><tspan font-family="Malgun Gothic, sans-serif">③</tspan> requestMatchers("/question/**")</text>
+    <rect x="300" y="260" width="560" height="48" rx="8" fill="#fff7e6" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="316" y="289" font-family="Consolas, monospace"><tspan font-family="Malgun Gothic, sans-serif">④</tspan> requestMatchers("/member/**")</text>
+    <rect x="300" y="320" width="560" height="48" rx="8" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="316" y="349" font-family="Consolas, monospace"><tspan font-family="Malgun Gothic, sans-serif">⑤</tspan> anyRequest()  (나머지 전부)</text>
+  </g>
+  <!-- tags -->
+  <g font-size="13" text-anchor="middle">
+    <rect x="720" y="91" width="125" height="26" rx="13" fill="#ecfdf5" stroke="#10b981"/><text x="782" y="109" fill="#047857">permitAll 누구나</text>
+    <rect x="720" y="151" width="125" height="26" rx="13" fill="#ecfdf5" stroke="#10b981"/><text x="782" y="169" fill="#047857">permitAll 누구나</text>
+    <rect x="720" y="211" width="125" height="26" rx="13" fill="#ecfdf5" stroke="#10b981"/><text x="782" y="229" fill="#047857">permitAll 누구나</text>
+    <rect x="720" y="271" width="125" height="26" rx="13" fill="#ecfdf5" stroke="#10b981"/><text x="782" y="289" fill="#047857">permitAll 누구나</text>
+    <rect x="690" y="331" width="155" height="26" rx="13" fill="#eef5ff" stroke="#3b82f6"/><text x="767" y="349" fill="#1d4ed8">authenticated 로그인만</text>
+  </g>
+
+  <!-- example requests -->
+  <g font-size="13" fill="#111827" font-family="Consolas, monospace">
+    <rect x="20" y="80" width="230" height="48" rx="8" fill="#eef5ff" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="36" y="109">/css/bootstrap.min.css</text>
+    <rect x="20" y="200" width="230" height="48" rx="8" fill="#eef5ff" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="36" y="229">/question/list</text>
+    <rect x="20" y="320" width="230" height="48" rx="8" fill="#eef5ff" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="36" y="341">/answer/create/1</text>
+    <text x="36" y="360" font-family="Malgun Gothic, sans-serif" font-size="12" fill="#6b7280">(로그인 안 한 사람)</text>
+  </g>
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="250" y1="104" x2="296" y2="104"/>
+    <line x1="250" y1="224" x2="296" y2="224"/>
+    <line x1="250" y1="344" x2="296" y2="344"/>
+    <line x1="580" y1="368" x2="580" y2="396"/>
+  </g>
+  <text x="135" y="270" font-size="12" fill="#6b7280" text-anchor="middle">①, ② 안 맞음 → ③에서 멈춤</text>
+  <text x="135" y="390" font-size="12" fill="#6b7280" text-anchor="middle">①~④ 모두 안 맞음 → ⑤</text>
+
+  <rect x="300" y="400" width="560" height="50" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+  <text x="580" y="431" font-size="14" fill="#111827" text-anchor="middle">로그인 안 했으니 → <tspan font-weight="bold" fill="#b91c1c">로그인 페이지(/member/login)로 이동</tspan></text>
+
+  <rect x="20" y="466" width="840" height="40" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="440" y="492" font-size="14" fill="#111827" text-anchor="middle">anyRequest()는 모든 주소에 맞아요 → 맨 앞에 두면 아래 규칙이 쓰일 기회가 없으니 반드시 맨 마지막!</text>
+</svg>

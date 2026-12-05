@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="440" viewBox="0 0 880 440" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="440" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 1. 시큐리티 필터 체인 = 컨트롤러 앞의 검문소</text>
+
+  <!-- browser -->
+  <rect x="20" y="110" width="120" height="90" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="80" y="148" font-size="15" font-weight="bold" fill="#111827" text-anchor="middle">브라우저</text>
+  <text x="80" y="172" font-size="13" fill="#111827" text-anchor="middle">요청 보냄</text>
+
+  <!-- filter chain container -->
+  <rect x="165" y="66" width="455" height="164" rx="12" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+  <text x="392" y="90" font-size="15" font-weight="bold" fill="#b45309" text-anchor="middle">시큐리티 필터 체인 (검문소, 차례로 통과)</text>
+  <g font-size="13" fill="#111827" text-anchor="middle">
+    <rect x="180" y="105" width="135" height="105" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="247" y="132" font-size="14" font-weight="bold">① CSRF 검사</text>
+    <text x="247" y="158">POST 요청에</text>
+    <text x="247" y="178">토큰이 맞나?</text>
+
+    <rect x="323" y="105" width="135" height="105" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="390" y="132" font-size="14" font-weight="bold">② 로그인 필터</text>
+    <text x="390" y="158" font-family="Consolas, monospace" font-size="11">POST /member/login</text>
+    <text x="390" y="178">아이디·비번 검사</text>
+
+    <rect x="466" y="105" width="135" height="105" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="533" y="132" font-size="14" font-weight="bold">③ 권한 검사</text>
+    <text x="533" y="158">이 URL에</text>
+    <text x="533" y="178">들어와도 되나?</text>
+  </g>
+
+  <!-- dispatcher + controller -->
+  <rect x="645" y="110" width="100" height="90" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="695" y="140" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">Dispatcher</text>
+  <text x="695" y="158" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">Servlet</text>
+  <text x="695" y="182" font-size="12" fill="#6b7280" text-anchor="middle">(안내 데스크)</text>
+
+  <rect x="765" y="110" width="100" height="90" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="815" y="146" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">Controller</text>
+  <text x="815" y="170" font-size="12" fill="#111827" text-anchor="middle">(우리 코드)</text>
+
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="140" y1="155" x2="161" y2="155"/>
+    <line x1="620" y1="155" x2="641" y2="155"/>
+    <line x1="745" y1="155" x2="761" y2="155"/>
+    <line x1="247" y1="210" x2="240" y2="266"/>
+    <line x1="390" y1="210" x2="445" y2="266"/>
+    <line x1="533" y1="210" x2="655" y2="266"/>
+  </g>
+
+  <!-- outcomes -->
+  <g font-size="13" fill="#111827" text-anchor="middle">
+    <rect x="150" y="270" width="180" height="70" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="240" y="298">토큰 없음 / 틀림</text>
+    <text x="240" y="322" font-weight="bold" fill="#b91c1c">→ 403 Forbidden</text>
+
+    <rect x="345" y="270" width="200" height="70" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="445" y="298">성공 → 원래 가려던 곳 또는 /</text>
+    <text x="445" y="322">실패 → <tspan font-family="Consolas, monospace" font-size="12">/member/login/error</tspan></text>
+
+    <rect x="560" y="270" width="200" height="70" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="660" y="298">비로그인인데 잠긴 URL</text>
+    <text x="660" y="322" font-weight="bold" fill="#b91c1c">→ 로그인 페이지로 이동</text>
+  </g>
+
+  <rect x="20" y="366" width="840" height="54" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="440" y="399" font-size="15" fill="#111827" text-anchor="middle">필터 체인은 컨트롤러보다 <tspan font-weight="bold">먼저</tspan> 실행돼요. 여기서 막힌 요청은 컨트롤러까지 가지 못해요.</text>
+</svg>

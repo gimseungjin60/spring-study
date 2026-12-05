@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="610" viewBox="0 0 880 610" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="610" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 5. 회원가입 1~7단계: 데이터가 가는 길</text>
+  <text x="300" y="60" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="middle">정상 흐름 ↓</text>
+  <text x="740" y="60" font-size="14" font-weight="bold" fill="#b91c1c" text-anchor="middle">문제가 있으면 → 가입 화면 다시</text>
+
+  <g font-size="13" fill="#111827">
+    <rect x="20" y="70" width="560" height="58" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="93" font-size="14" font-weight="bold">1단계 · GET /member/signup</text>
+    <text x="36" y="116">빈 MemberDto를 만들어 화면에 (th:object="${memberDto}")</text>
+
+    <rect x="20" y="146" width="560" height="58" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="169" font-size="14" font-weight="bold">2단계 · POST /member/signup (+ CSRF 토큰)</text>
+    <text x="36" y="192">username=…&amp;password1=… 값이 MemberDto 필드에 바인딩</text>
+
+    <rect x="20" y="222" width="560" height="58" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="245" font-size="14" font-weight="bold">3단계 · @Valid 검사</text>
+    <text x="36" y="268">@NotEmpty, @Size, @Email, @NotNull, @AssertTrue → 결과는 BindingResult</text>
+
+    <rect x="20" y="298" width="560" height="58" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="321" font-size="14" font-weight="bold">4단계 · 비밀번호 확인</text>
+    <text x="36" y="344">password1.equals(password2) 인가?</text>
+
+    <rect x="20" y="374" width="560" height="58" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="36" y="397" font-size="14" font-weight="bold">5단계 · MemberService.createMember</text>
+    <text x="36" y="420">MemberDto → Member 엔티티, 비밀번호는 passwordEncoder.encode()</text>
+
+    <rect x="20" y="450" width="560" height="58" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="36" y="473" font-size="14" font-weight="bold">6단계 · memberRepository.save → INSERT</text>
+    <text x="36" y="496">DB에는 1234가 아니라 $2a$10$… 해시가 저장됨</text>
+
+    <rect x="20" y="526" width="560" height="58" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="36" y="549" font-size="14" font-weight="bold">7단계 · return "redirect:/"</text>
+    <text x="36" y="572">새로고침해도 POST가 다시 가지 않게 GET / 으로 보냄</text>
+  </g>
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="300" y1="128" x2="300" y2="142"/>
+    <line x1="300" y1="204" x2="300" y2="218"/>
+    <line x1="300" y1="280" x2="300" y2="294"/>
+    <line x1="300" y1="356" x2="300" y2="370"/>
+    <line x1="300" y1="432" x2="300" y2="446"/>
+    <line x1="300" y1="508" x2="300" y2="522"/>
+    <line x1="580" y1="251" x2="616" y2="251"/>
+    <line x1="580" y1="327" x2="616" y2="327"/>
+    <line x1="580" y1="479" x2="616" y2="479"/>
+  </g>
+
+  <g font-size="13" fill="#111827">
+    <rect x="620" y="222" width="240" height="58" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="634" y="245">hasErrors() 이면</text>
+    <text x="634" y="268">signup.html 다시 + th:errors</text>
+
+    <rect x="620" y="298" width="240" height="58" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="634" y="321">다르면 rejectValue(</text>
+    <text x="634" y="344">"password2", …) 후 다시</text>
+
+    <rect x="620" y="450" width="240" height="58" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="634" y="473">email 중복(unique) 이면</text>
+    <text x="634" y="496">DataIntegrityViolation…</text>
+    <text x="634" y="530" font-size="12" fill="#6b7280">→ errorMsg를 alert로 보여 주고 다시</text>
+  </g>
+</svg>
