@@ -12,7 +12,7 @@ Day 2에서는 "어떤 주소는 열어 두고, 어떤 주소는 잠근다"는 *
 
 1. 로그인 버튼을 누르면, 그 아이디·비밀번호는 **어디를 거쳐서** 확인되나요?
 2. 로그인에 성공한 뒤, 서버는 다음 요청에서 **"이 사람은 로그인한 사람"이라는 걸 어떻게 기억**하나요?
-3. 컨트롤러와 화면에서는 **"지금 로그인한 사람이 누구인지"**를 어떻게 꺼내 쓰나요?
+3. 컨트롤러와 화면에서는 <strong>"지금 로그인한 사람이 누구인지"</strong>를 어떻게 꺼내 쓰나요?
 
 시작하기 전에 꼭 구분해야 하는 두 단어가 있어요.
 
@@ -36,7 +36,7 @@ Day 2에서는 "어떤 주소는 열어 두고, 어떤 주소는 잠근다"는 *
 - **UserDetailsService**
   "이 아이디를 가진 회원 정보를 가져와 주세요"라는 일을 하는 **인터페이스**예요. 비유하면 **회원 명부를 찾아 주는 직원**이에요. 회원 명부가 어디 있는지(우리 DB의 member 테이블)는 스프링이 모르기 때문에, **이 부분만 우리가 직접 구현**해요. 그게 `MemberService`예요.
 - **UserDetails**
-  UserDetailsService가 찾아서 돌려주는 **"회원 정보 카드"**의 규격이에요. 아이디, (암호화된) 비밀번호, 권한 목록이 들어 있어요. 스프링 시큐리티는 우리 `Member` 엔티티를 모르기 때문에, 반드시 이 규격에 맞춰서 돌려줘야 해요.
+  UserDetailsService가 찾아서 돌려주는 <strong>"회원 정보 카드"</strong>의 규격이에요. 아이디, (암호화된) 비밀번호, 권한 목록이 들어 있어요. 스프링 시큐리티는 우리 `Member` 엔티티를 모르기 때문에, 반드시 이 규격에 맞춰서 돌려줘야 해요.
 - **PasswordEncoder**
   Day 2에서 배운 BCrypt예요. 입력한 비밀번호와 DB에 저장된 암호문이 맞는지 `matches()`로 비교해요.
 - **SecurityContext** (보안 컨텍스트)
@@ -174,7 +174,7 @@ public String loginError(Model model) {
 
 로그인에 성공한 다음, 사용자가 질문 목록을 누르면 새로운 요청이 가요. HTTP는 원래 **요청과 요청 사이를 기억하지 못해요.** 매번 처음 보는 손님처럼 대해요. 그럼 어떻게 로그인 상태가 유지될까요?
 
-- **세션(Session)**은 서버가 사용자마다 따로 마련해 두는 **보관함**이에요. 브라우저는 그 보관함의 번호표를 쿠키(`JSESSIONID`)로 들고 있어요. 비유하면 **물품 보관소에 짐을 맡기고 받은 번호표**예요.
+- <strong>세션(Session)</strong>은 서버가 사용자마다 따로 마련해 두는 **보관함**이에요. 브라우저는 그 보관함의 번호표를 쿠키(`JSESSIONID`)로 들고 있어요. 비유하면 **물품 보관소에 짐을 맡기고 받은 번호표**예요.
 - 7단계-A에서 시큐리티가 SecurityContext를 바로 이 세션에 넣어 뒀어요.
 - 다음 요청이 오면, 브라우저가 번호표(쿠키)를 함께 보내요. 시큐리티 필터가 그 번호로 세션을 찾아서 SecurityContext를 꺼내고, "아, 이 사람은 hong이고 ROLE_USER구나" 하고 **요청이 컨트롤러에 도착하기 전에** 다시 세팅해 둬요.
 - 그래서 우리는 다시 로그인하지 않아도 되고, 컨트롤러에서 바로 "지금 누구인지"를 꺼내 쓸 수 있어요 (4번 섹션).
@@ -183,7 +183,7 @@ public String loginError(Model model) {
 
 그림에서 **번호표(JSESSIONID 쿠키)는 브라우저**에, **출입증(SecurityContext)은 서버의 보관함**에 있다는 점을 보세요. ①에서 번호표를 받고, ②부터는 요청할 때마다 번호표를 내밀어요.
 
-로그인하지 않은 사용자의 요청에도 SecurityContext는 비어 있지 않아요. 시큐리티가 **"익명 사용자(anonymous)"**라는 임시 신분을 넣어 둬요. 그 이름이 `"anonymousUser"`예요. 7번 섹션(Auditing)에서 다시 나와요.
+로그인하지 않은 사용자의 요청에도 SecurityContext는 비어 있지 않아요. 시큐리티가 <strong>"익명 사용자(anonymous)"</strong>라는 임시 신분을 넣어 둬요. 그 이름이 `"anonymousUser"`예요. 7번 섹션(Auditing)에서 다시 나와요.
 
 ### 전체 흐름 한 줄 요약
 
@@ -203,7 +203,7 @@ public String loginError(Model model) {
 
 ### 왜 권한이 필요한가요?
 
-로그인했다는 것은 "누구인지 확인됐다"는 뜻일 뿐이에요. 하지만 모든 로그인 사용자가 같은 일을 할 수 있으면 곤란해요. 예를 들어 "회원 강제 탈퇴" 같은 기능은 관리자만 써야 해요. 그래서 인증된 사람에게 **역할(Role)**이라는 도장을 찍어 두고, 기능마다 "이 도장이 있는 사람만"이라고 검사하는 거예요.
+로그인했다는 것은 "누구인지 확인됐다"는 뜻일 뿐이에요. 하지만 모든 로그인 사용자가 같은 일을 할 수 있으면 곤란해요. 예를 들어 "회원 강제 탈퇴" 같은 기능은 관리자만 써야 해요. 그래서 인증된 사람에게 <strong>역할(Role)</strong>이라는 도장을 찍어 두고, 기능마다 "이 도장이 있는 사람만"이라고 검사하는 거예요.
 
 ### MemberRole 코드 읽기
 
@@ -298,7 +298,7 @@ public String createInputForm(QuestionDto questionDto) {
 
 ![그림 3. 두 겹의 문: URL 보안과 메서드 보안](img/03-two-doors.svg)
 
-그림의 세 줄을 비교해 보세요. 문 1(URL 보안)은 세 경우 모두 통과예요. 결과를 가르는 것은 **문 2(메서드 보안)**예요. C줄처럼 스위치(`@EnableMethodSecurity`)가 꺼지면 문 2가 회색으로 사라져서, 비로그인 사용자도 그냥 들어가요.
+그림의 세 줄을 비교해 보세요. 문 1(URL 보안)은 세 경우 모두 통과예요. 결과를 가르는 것은 <strong>문 2(메서드 보안)</strong>예요. C줄처럼 스위치(`@EnableMethodSecurity`)가 꺼지면 문 2가 회색으로 사라져서, 비로그인 사용자도 그냥 들어가요.
 
 참고로, 이미 로그인한 사람이 권한이 부족한 경우(예: 일반 사용자가 `hasRole('ADMIN')` 메서드를 호출)에는 로그인 페이지가 아니라 **403 Forbidden**이 나요. 이미 누구인지는 아는데 허락이 안 되는 거니까요.
 
@@ -316,7 +316,7 @@ public String createInputForm(QuestionDto questionDto) {
 
 ### 왜 필요한가요?
 
-질문을 저장할 때는 **작성자**도 같이 저장해야 해요. 그런데 질문 작성 폼에는 제목과 내용만 있고 작성자 입력칸은 없어요. 만약 폼에 "작성자 id"를 hidden으로 넣어서 받으면 어떻게 될까요? 브라우저 개발자 도구로 그 값을 바꿔서 **남의 이름으로 글을 쓸 수 있어요.** 그래서 작성자는 사용자가 보낸 값이 아니라, **서버가 이미 확인해 둔 로그인 정보(SecurityContext)**에서 꺼내야 해요.
+질문을 저장할 때는 **작성자**도 같이 저장해야 해요. 그런데 질문 작성 폼에는 제목과 내용만 있고 작성자 입력칸은 없어요. 만약 폼에 "작성자 id"를 hidden으로 넣어서 받으면 어떻게 될까요? 브라우저 개발자 도구로 그 값을 바꿔서 **남의 이름으로 글을 쓸 수 있어요.** 그래서 작성자는 사용자가 보낸 값이 아니라, <strong>서버가 이미 확인해 둔 로그인 정보(SecurityContext)</strong>에서 꺼내야 해요.
 
 ### Principal이란?
 
@@ -358,7 +358,7 @@ public String createQeustion(@Valid QuestionDto questionDto,
 
 ![그림 4. 로그인한 사람이 질문의 작성자가 되기까지](img/04-principal.svg)
 
-그림은 윗줄에서 오른쪽으로, 아랫줄에서 왼쪽으로 읽어요. ④에서 나온 것이 **글자 "hong"**이라는 점, 그래서 ⑤에서 DB를 한 번 더 조회해 **Member 객체**로 바꾼다는 점을 보세요.
+그림은 윗줄에서 오른쪽으로, 아랫줄에서 왼쪽으로 읽어요. ④에서 나온 것이 <strong>글자 "hong"</strong>이라는 점, 그래서 ⑤에서 DB를 한 번 더 조회해 **Member 객체**로 바꾼다는 점을 보세요.
 
 ### 작성자만 수정·삭제할 수 있게: 서버에서 다시 검사
 
@@ -490,13 +490,13 @@ public String logout(HttpServletRequest request, HttpServletResponse response) {
 }
 ```
 
-1. `@GetMapping("/logout")`: 클래스의 `/member`와 합쳐서 **GET `/member/logout`**이에요. `/member/**`는 `permitAll()`이라서 필터에서 막히지 않아요.
+1. `@GetMapping("/logout")`: 클래스의 `/member`와 합쳐서 <strong>GET `/member/logout`</strong>이에요. `/member/**`는 `permitAll()`이라서 필터에서 막히지 않아요.
 2. `SecurityContextHolder.getContext().getAuthentication()`: **코드 어디에서든 현재 인증 정보를 꺼내는 방법**이에요. `SecurityContextHolder`는 지금 요청의 SecurityContext를 들고 있는 보관 장소이고, `.getContext()`로 SecurityContext를, `.getAuthentication()`으로 그 안의 인증 정보를 꺼내요. 컨트롤러 파라미터로 `Principal`을 받을 수 없는 곳(예: 7번 섹션의 Auditing 클래스)에서도 이 방법으로 꺼낼 수 있어요.
 3. `if(authentication != null)`: 인증 정보가 있을 때만 로그아웃 처리를 해요.
 4. `new SecurityContextLogoutHandler().logout(request, response, authentication)`: 시큐리티가 제공하는 로그아웃 도우미예요. **세션을 무효화**하고 **SecurityContext를 비워요.** 출입증 반납이에요.
 5. `return "redirect:/"`: 메인 페이지로 보내요.
 
-`SecurityConfig`에는 `http.logout(Customizer.withDefaults());`도 있어요. 이건 시큐리티의 기본 로그아웃 기능인데, 기본 주소가 **POST `/logout`**이에요. 링크(GET)로는 그 기능을 쓸 수 없어서, 이 프로젝트는 GET `/member/logout`을 직접 만들어 쓰는 거예요.
+`SecurityConfig`에는 `http.logout(Customizer.withDefaults());`도 있어요. 이건 시큐리티의 기본 로그아웃 기능인데, 기본 주소가 <strong>POST `/logout`</strong>이에요. 링크(GET)로는 그 기능을 쓸 수 없어서, 이 프로젝트는 GET `/member/logout`을 직접 만들어 쓰는 거예요.
 
 > **✋ 확인 질문**
 > 컨트롤러 파라미터에 `Principal`이 없는 곳에서 현재 로그인 정보를 꺼내려면 어떻게 쓰나요?

@@ -56,7 +56,7 @@
 
 빈을 등록하는 방법은 두 가지예요.
 1. 클래스에 `@Component`(또는 `@Service`, `@Controller`, `@Repository`)를 붙이는 방법
-2. `@Configuration` 클래스 안에서 **메서드에 `@Bean`**을 붙이고, 그 메서드가 객체를 `return`하게 하는 방법
+2. `@Configuration` 클래스 안에서 <strong>메서드에 `@Bean`</strong>을 붙이고, 그 메서드가 객체를 `return`하게 하는 방법
 
 시큐리티 설정은 **2번 방법**을 써요. `SecurityFilterChain`이나 `BCryptPasswordEncoder`는 스프링·시큐리티가 만든 클래스라서, 우리가 그 클래스 파일에 `@Component`를 붙일 수 없기 때문이에요.
 
@@ -193,7 +193,7 @@ http.formLogin(form -> form
 1. `.loginPage("/member/login")`: 로그인 **화면**의 주소예요. 로그인이 필요한 곳에 들어가려던 사람은 이 주소로 보내져요.
 2. `.defaultSuccessUrl("/")`: 로그인에 성공하면 갈 곳이에요. (아래에서 자세히 볼 함정이 있어요.)
 3. `.failureUrl("/member/login/error")`: 아이디나 비밀번호가 틀리면 이 주소로 보내요.
-4. `.usernameParameter("username")`: 로그인 폼에서 **아이디가 담긴 입력칸의 `name`**이 `username`이라는 뜻이에요.
+4. `.usernameParameter("username")`: 로그인 폼에서 <strong>아이디가 담긴 입력칸의 `name`</strong>이 `username`이라는 뜻이에요.
 5. `.passwordParameter("password")`: 비밀번호 입력칸의 `name`이 `password`라는 뜻이에요.
 6. `.permitAll()`: 로그인 관련 주소는 누구나 접근할 수 있게 해요. (로그인 화면을 잠가 버리면 아무도 로그인을 못 하겠죠.)
 
@@ -217,7 +217,7 @@ public String loginError(Model model) {
 2. `GET /member/login/error`: 실패했을 때 에러 메시지를 모델에 담아 같은 화면을 다시 보여 줘요.
 
 **`@PostMapping("/login")`은 어디에도 없어요.** 그럼 로그인 버튼을 눌러 보내는 `POST /member/login`은 누가 처리할까요?
-`loginPage("/member/login")`만 지정하면, 시큐리티는 **"로그인 처리 주소도 같은 주소(POST)로 쓰겠다"**고 정해요. 그리고 그 POST 요청을 **시큐리티 필터가 중간에 가로채서** 직접 아이디·비밀번호를 검사해요.
+`loginPage("/member/login")`만 지정하면, 시큐리티는 <strong>"로그인 처리 주소도 같은 주소(POST)로 쓰겠다"</strong>고 정해요. 그리고 그 POST 요청을 **시큐리티 필터가 중간에 가로채서** 직접 아이디·비밀번호를 검사해요.
 (1장에서 필터는 컨트롤러보다 먼저 실행된다고 했죠? 그래서 컨트롤러가 없어도 되는 거예요.)
 
 ### 함정 ②: 입력칸의 name이 설정과 같아야 해요
@@ -279,7 +279,7 @@ public String loginError(Model model) {
 > ✉️ **비유**: 누군가 **내 이름으로 위조한 편지**를 회사에 보내는 것과 같아요. 회사는 "봉투에 직원 이름이 있으니 진짜겠지" 하고 처리해 버리죠.
 
 ### 막는 방법: CSRF 토큰
-서버는 **우리 사이트의 폼을 보여 줄 때마다 예측할 수 없는 비밀 값(토큰)**을 폼 안에 몰래 넣어 줘요. 그리고 POST 요청이 오면 "그 토큰이 같이 왔는지, 맞는 값인지"를 검사해요.
+서버는 <strong>우리 사이트의 폼을 보여 줄 때마다 예측할 수 없는 비밀 값(토큰)</strong>을 폼 안에 몰래 넣어 줘요. 그리고 POST 요청이 오면 "그 토큰이 같이 왔는지, 맞는 값인지"를 검사해요.
 나쁜 사이트는 이 토큰 값을 알 수 없기 때문에, 위조한 요청은 토큰 검사에서 걸려요.
 
 > ✉️ 비유를 이어 가면, 회사가 진짜 직원에게만 **매번 바뀌는 비밀 도장**을 나눠 주고, 도장이 없는 편지는 처리하지 않는 거예요.
@@ -321,12 +321,12 @@ CSRF 보호가 켜진 상태에서 회원가입 폼의 hidden `_csrf` 줄을 지
 DB에 `1234`처럼 비밀번호 원문(평문)을 그대로 저장했다가 DB가 유출되면, 모든 사용자의 비밀번호가 그대로 털려요. 사람들은 여러 사이트에서 같은 비밀번호를 쓰니까 피해가 다른 사이트로도 번지죠. 그래서 비밀번호는 **절대 평문으로 저장하지 않아요.**
 
 ### 새 용어: 해시
-**해시(Hash)**는 어떤 값을 넣으면 정해진 규칙으로 뒤섞어 **알아볼 수 없는 문자열**을 만들어 내는 것인데, **거꾸로 되돌릴 수 없어요(단방향).**
+<strong>해시(Hash)</strong>는 어떤 값을 넣으면 정해진 규칙으로 뒤섞어 **알아볼 수 없는 문자열**을 만들어 내는 것인데, **거꾸로 되돌릴 수 없어요(단방향).**
 
 > 🥤 **비유**: 과일을 **믹서기**에 갈면 주스가 되지만, 주스를 다시 원래 사과로 되돌릴 수는 없죠.
 
 ### 새 용어: salt
-**salt(솔트)**는 해시를 만들기 전에 비밀번호에 섞는 **랜덤한 값**이에요. BCrypt는 해시를 만들 때마다 salt를 새로 랜덤하게 만들어 섞어요.
+<strong>salt(솔트)</strong>는 해시를 만들기 전에 비밀번호에 섞는 **랜덤한 값**이에요. BCrypt는 해시를 만들 때마다 salt를 새로 랜덤하게 만들어 섞어요.
 
 > 🧂 비유를 이어 가면, 갈 때마다 **랜덤한 양념**을 조금씩 넣는 거예요. 같은 사과를 갈아도 매번 맛(결과)이 달라져요.
 
@@ -404,7 +404,7 @@ public String signup(MemberDto memberDto) {
 사용자가 칸을 채우고 회원가입 버튼을 누르면, 브라우저가 `username=kim&password1=...&email=...`처럼 **name=값** 묶음을 CSRF 토큰과 함께 POST로 보내요.
 
 #### 새 용어: 바인딩
-**바인딩(Binding)**은 요청에 들어 있는 `name=값`들을 **같은 이름의 객체 필드에 자동으로 채워 넣는 것**이에요.
+<strong>바인딩(Binding)</strong>은 요청에 들어 있는 `name=값`들을 **같은 이름의 객체 필드에 자동으로 채워 넣는 것**이에요.
 
 > 📮 **비유**: 우체국 직원이 편지 봉투의 **이름표를 보고 같은 이름의 우편함에 쏙쏙** 넣어 주는 것과 같아요. `username`이라는 이름표가 붙은 값은 `MemberDto`의 `username` 칸으로 들어가요.
 
@@ -514,7 +514,7 @@ bindingResult.rejectValue("password2", "passwordIncorrect", "2개의 패스워�
 
 비슷한 메서드와 구분해 두세요.
 - **`rejectValue(필드, 코드, 메시지)`**: **특정 필드 하나**에 에러를 붙여요.
-- **`reject(코드, 메시지)`**: 특정 필드가 아니라 **폼 전체(전역)**에 에러를 붙여요. 위 코드의 마지막 `catch (Exception e)`에서 쓰고 있어요.
+- **`reject(코드, 메시지)`**: 특정 필드가 아니라 <strong>폼 전체(전역)</strong>에 에러를 붙여요. 위 코드의 마지막 `catch (Exception e)`에서 쓰고 있어요.
 
 `rejectValue`는 채점표(BindingResult)에 빨간 표시를 추가할 뿐이에요. 예외를 던지거나 DB를 건드리지 않아요.
 
@@ -565,7 +565,7 @@ private Gender gender;                  // 성별
 ```
 
 1. `username`: `nullable = false`(비어 있으면 안 됨)만 있고 **unique는 없어요.** 그래서 교수님 코드에서는 이메일만 다르면 같은 아이디로 또 가입할 수 있어요. (내 `Spring_A`에서는 username에도 `unique = true`를 추가했어요. 시험은 교수님 코드 기준으로 생각하세요.)
-2. `email`: **`unique = true`**예요. DB 테이블에 "이 컬럼은 값이 겹치면 안 된다"는 제약이 걸려요.
+2. `email`: <strong>`unique = true`</strong>예요. DB 테이블에 "이 컬럼은 값이 겹치면 안 된다"는 제약이 걸려요.
 3. `@Enumerated(EnumType.STRING)`: enum을 `"MALE"`처럼 **이름 문자열**로 저장해요. 기본값인 `ORDINAL`은 enum의 순서 번호(0, 1, 2...)로 저장하는데, 나중에 enum 중간에 값을 추가하면 번호가 밀려서 기존 데이터의 의미가 바뀌어 버려요. 그래서 STRING을 써요.
 
 이미 있는 이메일로 저장하려고 하면, DB가 INSERT를 거부하고 스프링이 그 오류를 **`DataIntegrityViolationException`**(데이터 무결성 위반 예외)으로 바꿔 던져요. 컨트롤러의 `catch`가 이걸 받아서 `model.addAttribute("errorMsg", "이미 등록된 사용자 입니다.")`를 담고 가입 화면을 다시 그려요. 화면의 스크립트가 이 `errorMsg`를 `alert` 창으로 띄워요.

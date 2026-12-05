@@ -11,7 +11,7 @@
 
 ## 1. 페이징이 뭐고, 왜 필요할까요?
 
-네이버에서 검색하면 결과가 수만 개여도 한 화면에 10개 정도만 나오고, 아래에 `1 2 3 4 5 … 다음` 버튼이 있죠. 이렇게 **많은 데이터를 일정 개수씩 잘라서 한 페이지씩 보여 주는 것**을 **페이징(paging)**이라고 해요.
+네이버에서 검색하면 결과가 수만 개여도 한 화면에 10개 정도만 나오고, 아래에 `1 2 3 4 5 … 다음` 버튼이 있죠. 이렇게 **많은 데이터를 일정 개수씩 잘라서 한 페이지씩 보여 주는 것**을 <strong>페이징(paging)</strong>이라고 해요.
 
 페이징이 없다고 생각해 볼게요. 질문이 300개 있을 때 `findAll()`로 목록을 만들면 이런 일이 생겨요.
 
@@ -73,8 +73,8 @@ http://localhost:8080/question/list?page=2
 이 주소는 세 부분으로 나눠 읽어요.
 
 1. `http://localhost:8080`: 내 컴퓨터에서 8080번 포트로 실행 중인 스프링 서버예요.
-2. `/question/list`: **경로(path)**예요. "질문 목록 페이지를 주세요"라는 뜻이에요.
-3. `?page=2`: **쿼리스트링(query string)**이에요. `?` 뒤에 `이름=값` 형태로 추가 정보를 붙이는 거예요. 여기서는 "그중에서 page가 2인 것"이라는 뜻이에요.
+2. `/question/list`: <strong>경로(path)</strong>예요. "질문 목록 페이지를 주세요"라는 뜻이에요.
+3. `?page=2`: <strong>쿼리스트링(query string)</strong>이에요. `?` 뒤에 `이름=값` 형태로 추가 정보를 붙이는 거예요. 여기서는 "그중에서 page가 2인 것"이라는 뜻이에요.
 
 여기서 중요한 점이 하나 있어요. **주소에 들어 있는 값은 전부 글자(문자열)예요.** 지금 `page=2`의 `2`도 숫자 2가 아니라 글자 `"2"`예요. 이 글자를 숫자로 바꾸는 일은 다음 단계에서 스프링이 해 줘요.
 
@@ -108,7 +108,7 @@ public class QuestionController {
    - 만약 `?page=abc`처럼 숫자로 바꿀 수 없는 값이 오면 변환에 실패해서 **400 Bad Request**(잘못된 요청) 에러가 나요.
 4. `defaultValue = "0"`: `?page=...`가 **아예 없을 때** 쓸 기본값이에요.
    - 메뉴의 "질문 목록" 링크는 그냥 `/question/list`예요. page가 없으니 기본값 0이 들어가서 첫 페이지가 나와요.
-   - 만약 `defaultValue`를 지우면? `@RequestParam`은 기본적으로 **"이 값은 꼭 있어야 해"(required=true)**라서, page 없이 들어오면 **400 에러**가 나요.
+   - 만약 `defaultValue`를 지우면? `@RequestParam`은 기본적으로 <strong>"이 값은 꼭 있어야 해"(required=true)</strong>라서, page 없이 들어오면 **400 에러**가 나요.
 5. `questionService.getList(page)`: 홀 직원이 주방장에게 "2페이지 목록 만들어 주세요" 하고 주문을 넘겨요. 결과로 `Page<Question>`을 받아요. (4단계에서 자세히)
 6. `model.addAttribute("paging", paging)`: 받은 결과를 쟁반(Model)에 `"paging"`이라는 이름표를 붙여서 담아요. (6단계에서 자세히)
 7. `return "question/list"`: 어떤 화면 파일로 그릴지 알려 줘요. (6단계에서 자세히)
@@ -117,7 +117,7 @@ public class QuestionController {
 
 ### 3단계. 서비스가 "주문서(Pageable)"를 만들어요 (주방장)
 
-주방장은 창고 관리인에게 무작정 "질문 주세요" 하지 않고, **"몇 번째 페이지를, 몇 개씩, 어떤 순서로"**를 적은 **주문서**를 만들어서 건네요. 이 주문서가 `Pageable`이에요.
+주방장은 창고 관리인에게 무작정 "질문 주세요" 하지 않고, <strong>"몇 번째 페이지를, 몇 개씩, 어떤 순서로"</strong>를 적은 **주문서**를 만들어서 건네요. 이 주문서가 `Pageable`이에요.
 
 ```java
 public Page<Question> getList(int page) {
@@ -127,12 +127,12 @@ public Page<Question> getList(int page) {
 }
 ```
 
-1. `Pageable`: "페이지 요청 정보"를 담는 **인터페이스(약속된 모양)**예요. 페이지 번호, 페이지 크기, 정렬 정보를 가지고 있어요.
+1. `Pageable`: "페이지 요청 정보"를 담는 <strong>인터페이스(약속된 모양)</strong>예요. 페이지 번호, 페이지 크기, 정렬 정보를 가지고 있어요.
 2. `PageRequest.of(page, 10, ...)`: `Pageable`을 실제로 만들어 주는 메서드예요. 괄호 안의 세 값은 각각 이런 뜻이에요.
    - 첫 번째 `page`(=2): 몇 번째 페이지인지. ⚠️ **0부터 시작해요.** 화면에서 사람이 보는 "1페이지"가 page=0, "3페이지"가 page=2예요. 시험에 자주 나와요.
    - 두 번째 `10`: 한 페이지에 몇 개씩 보여 줄지 (**페이지 크기, size**)
    - 세 번째 `Sort...`: 어떤 순서로 정렬할지
-3. `Sort.by(Sort.Order.desc("created"))`: `created`(작성일시) 기준 **내림차순(desc)**이에요. 최근 날짜가 위로 오니까 **최신 글이 맨 위**에 와요. 오름차순은 `asc`예요.
+3. `Sort.by(Sort.Order.desc("created"))`: `created`(작성일시) 기준 <strong>내림차순(desc)</strong>이에요. 최근 날짜가 위로 오니까 **최신 글이 맨 위**에 와요. 오름차순은 `asc`예요.
    - 여기서 `"created"`는 DB의 컬럼 이름이 아니라 **자바 엔티티의 필드 이름**이에요. `Question`이 상속하는 `BaseTimeEntity`에 `private LocalDateTime created;`라는 필드가 있어요. JPA는 필드 이름을 보고 알아서 SQL로 바꿔 줘요.
    - 참고로 교재에 주석 처리된 `PageRequest.of(page, 10, Sort.Direction.DESC, "created")`도 완전히 같은 뜻이에요. 표현만 다를 뿐이에요.
 4. `questionRepository.findAll(pageable)`: 주문서를 창고 관리인에게 건네요.
@@ -205,13 +205,13 @@ return "question/list";
 ```
 
 1. `model.addAttribute("paging", paging)`: `Model`은 **컨트롤러에서 화면(HTML)으로 데이터를 보내는 쟁반**이에요. `"paging"`이라는 **이름표**를 붙여서 `Page` 상자를 올려요. 화면에서는 이 이름표로 꺼내요. 이름표를 `"abc"`로 바꾸면 화면에서도 `${abc}`로 꺼내야 해요.
-2. `return "question/list"`: 이 문자열은 주소가 아니라 **화면 파일의 이름(뷰 이름)**이에요. 스프링이 앞에 `templates/`, 뒤에 `.html`을 붙여서 **`src/main/resources/templates/question/list.html`** 파일을 찾아요.
+2. `return "question/list"`: 이 문자열은 주소가 아니라 <strong>화면 파일의 이름(뷰 이름)</strong>이에요. 스프링이 앞에 `templates/`, 뒤에 `.html`을 붙여서 **`src/main/resources/templates/question/list.html`** 파일을 찾아요.
 
 ➡️ **넘기는 것:** 쟁반 `{ "paging" → Page 상자 }` + 화면 파일 `question/list.html` → Thymeleaf
 
 ### 7단계. Thymeleaf가 HTML을 만들어 브라우저로 보내요 (플레이팅)
 
-**Thymeleaf(타임리프)**는 HTML 파일 안의 `th:` 로 시작하는 속성을 읽어서, 쟁반의 데이터를 채워 넣은 **완성된 HTML**을 만들어 주는 도구예요. 브라우저는 `th:` 같은 건 모르고, 완성된 HTML만 받아요.
+<strong>Thymeleaf(타임리프)</strong>는 HTML 파일 안의 `th:` 로 시작하는 속성을 읽어서, 쟁반의 데이터를 채워 넣은 **완성된 HTML**을 만들어 주는 도구예요. 브라우저는 `th:` 같은 건 모르고, 완성된 HTML만 받아요.
 
 ```html
 <tr th:each="question, loop : ${paging}">
@@ -223,7 +223,7 @@ return "question/list";
 2. `th:each="question, loop : ${paging}"`: 자바의 for문과 같아요. `Page` 상자 안의 질문 10개를 하나씩 꺼내서 `question`이라는 이름으로 `<tr>`(표의 한 줄)을 **10번 반복해서** 만들어요.
    - `Page`는 그 자체로 반복할 수 있는 객체라서 `paging.content`라고 쓰지 않아도 내용(10개)이 반복돼요.
    - `loop`는 **반복 상태 변수**예요. 지금 몇 번째 반복인지 알려 줘요. `loop.index`는 **0부터**, `loop.count`는 1부터 세요.
-3. `${question.subject}`: 꺼낸 질문의 제목이에요. Thymeleaf에서 `.subject`라고 쓰면 실제로는 자바의 **getter 메서드 `getSubject()`**가 호출돼요. 마찬가지로 `paging.number`는 `getNumber()`, `paging.totalPages`는 `getTotalPages()`가 호출돼요.
+3. `${question.subject}`: 꺼낸 질문의 제목이에요. Thymeleaf에서 `.subject`라고 쓰면 실제로는 자바의 <strong>getter 메서드 `getSubject()`</strong>가 호출돼요. 마찬가지로 `paging.number`는 `getNumber()`, `paging.totalPages`는 `getTotalPages()`가 호출돼요.
 
 ➡️ **넘기는 것:** 완성된 HTML 문자열 → 브라우저가 받아서 화면에 표시
 
@@ -288,9 +288,9 @@ return "question/list";
 
 ![그림 4. 페이지 버튼 묶음](img/04-buttons.svg)
 
-맨 위 줄이 내부 페이지 번호 0~30이에요. 지금 보는 page 13이 들어 있는 **주황색 묶음(10~19)**만 화면 버튼으로 그려지고, 버튼 글자는 +1이라서 **11~20**이 돼요. 이제 이 묶음의 양 끝을 어떻게 계산하는지 코드로 볼게요.
+맨 위 줄이 내부 페이지 번호 0~30이에요. 지금 보는 page 13이 들어 있는 <strong>주황색 묶음(10~19)</strong>만 화면 버튼으로 그려지고, 버튼 글자는 +1이라서 **11~20**이 돼요. 이제 이 묶음의 양 끝을 어떻게 계산하는지 코드로 볼게요.
 
-이 묶음의 **시작 번호(startPage)**와 **끝 번호(endPage)**를 계산하는 코드가 이거예요.
+이 묶음의 <strong>시작 번호(startPage)</strong>와 <strong>끝 번호(endPage)</strong>를 계산하는 코드가 이거예요.
 
 ```html
 <th:block th:with="startPage=${(paging.number/10) * 10},
@@ -355,7 +355,7 @@ startPage = (27/10)×10 = 2×10 = 20, endPage = 20+9 = 29 (29 < 31이라 그대�
 
 ## 5. 버튼을 누르면 어떻게 다시 1단계로 돌아갈까요?
 
-페이지 버튼의 `<a>` 태그를 다시 보면 `href`에 주소가 없어요. `href="javascript:void(0)"`은 "클릭해도 아무 데도 가지 마"라는 뜻이에요. 대신 **자바스크립트(JS)**가 이동을 담당해요.
+페이지 버튼의 `<a>` 태그를 다시 보면 `href`에 주소가 없어요. `href="javascript:void(0)"`은 "클릭해도 아무 데도 가지 마"라는 뜻이에요. 대신 <strong>자바스크립트(JS)</strong>가 이동을 담당해요.
 
 ![그림 5. 버튼 클릭에서 다시 요청까지](img/05-click.svg)
 
@@ -366,7 +366,7 @@ startPage = (27/10)×10 = 2×10 = 20, endPage = 20+9 = 29 (29 < 31이라 그대�
 <a class="page-link" href="javascript:void(0)" th:data-page="${page}">3</a>
 ```
 - `th:data-page="${page}"`는 화면이 그려질 때 `data-page="2"`처럼 바뀌어요.
-- `data-`로 시작하는 속성은 HTML이 정해 둔 **"개발자가 마음대로 데이터를 숨겨 둘 수 있는 자리"**예요. 화면에는 안 보이지만 JS가 읽을 수 있어요.
+- `data-`로 시작하는 속성은 HTML이 정해 둔 <strong>"개발자가 마음대로 데이터를 숨겨 둘 수 있는 자리"</strong>예요. 화면에는 안 보이지만 JS가 읽을 수 있어요.
 
 **부품 2: 숨겨진 폼 (hidden form)**
 ```html

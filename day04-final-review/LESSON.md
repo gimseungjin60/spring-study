@@ -15,7 +15,7 @@
 ## 1. DI와 IoC: 자동차 판매 이야기 (`common/` 패키지)
 
 교수님이 학기 초에 자동차 예제를 3단계(basic → interfaces → annotation)로 보여 주신 이유는 딱 하나예요.
-**"스프링이 왜 필요한가?"**를 직접 느끼게 하려는 거예요.
+<strong>"스프링이 왜 필요한가?"</strong>를 직접 느끼게 하려는 거예요.
 등장인물은 세 명이에요. 차를 파는 **판매상**(`OrderManager`), 차를 만드는 **제조사**(`HyundaiMaker`, `KiaMaker`), 그리고 오가는 **돈**(`Money`)과 **차**(`Car`)예요.
 
 ![그림 1. DI 3단계 한눈에 보기](img/01-di-3steps.svg)
@@ -51,7 +51,7 @@ public class OrderManager {
 3. 주석 처리된 두 줄(`HyundaiMaker`)이 중요해요. 현대차로 바꾸고 싶을 때마다 **판매상 코드의 필드 타입과 `new` 부분을 직접 고쳐야** 한다는 뜻이에요.
 4. `order()`: 1000원을 내고 `maker.sell(money)`로 차를 받아요.
 
-**무엇이 불편할까요?** 이런 상태를 **강한 결합(결합도가 높다)**이라고 해요.
+**무엇이 불편할까요?** 이런 상태를 <strong>강한 결합(결합도가 높다)</strong>이라고 해요.
 **결합도**는 "한 클래스가 다른 클래스에 얼마나 꽉 묶여 있나"를 말해요.
 비유하자면 **벽에 납땜된 전구**예요. 전구를 바꾸려면 벽을 뜯어야 하죠.
 제조사 하나 바꾸려고 판매상을 뜯어고쳐야 하는 것도 똑같아요.
@@ -112,7 +112,7 @@ public class InterfaceMain {
 2. `new OrderManager(maker)`: 만든 제조사를 판매상에게 **넣어 줘요**.
 3. 기아로 바꾸고 싶으면 **`main`의 한 줄만** 바꾸면 돼요. 판매상 코드는 손대지 않아요.
 
-이렇게 **필요한 객체(의존 객체)를 내가 만들지 않고 밖에서 넣어 받는 것**을 **DI(Dependency Injection, 의존성 주입)**라고 해요.
+이렇게 **필요한 객체(의존 객체)를 내가 만들지 않고 밖에서 넣어 받는 것**을 <strong>DI(Dependency Injection, 의존성 주입)</strong>라고 해요.
 비유하자면 **콘센트에 꽂는 전구**예요. 전구(제조사)를 빼서 다른 걸 꽂기만 하면 되죠.
 
 **아직 남은 불편함:** 결국 `main`에서 개발자가 `new`로 만들고 연결하고 있어요.
@@ -138,7 +138,7 @@ public class KiaMaker implements CarMaker {
 1. `@Component("kia")`: "이 클래스는 빈 후보야. 빈 이름은 `kia`"라는 표시예요. `HyundaiMaker`에는 `@Component("hyundai")`가 붙어 있어요.
 2. 이 표시만으로는 아무 일도 안 일어나요. 누군가 이 표시를 **찾으러 와야** 해요. 그게 아래 component-scan이에요.
 
-다음은 판매상이에요. 판매상도 빈이 되고, 필요한 제조사를 스프링에게 **"넣어 줘(`@Autowired`)"**라고 요청하는 코드예요.
+다음은 판매상이에요. 판매상도 빈이 되고, 필요한 제조사를 스프링에게 <strong>"넣어 줘(`@Autowired`)"</strong>라고 요청하는 코드예요.
 
 ```java
 @Service
@@ -183,9 +183,9 @@ orderManager.order();
 
 ![그림 2. 컨테이너가 빈을 만들고 꺼내 주는 과정](img/02-container-scan.svg)
 
-그림에서 ②의 **"→ 빈 등록 / → 무시"**를 보세요. 어노테이션이 붙은 클래스만 창고(컨테이너)에 들어가고, ③에서는 `new` 없이 이름으로 꺼내 써요.
+그림에서 ②의 <strong>"→ 빈 등록 / → 무시"</strong>를 보세요. 어노테이션이 붙은 클래스만 창고(컨테이너)에 들어가고, ③에서는 `new` 없이 이름으로 꺼내 써요.
 
-이렇게 객체를 만들고 연결하는 **주도권(제어권)이 개발자 코드에서 스프링 컨테이너로 넘어간 것**을 **IoC(Inversion of Control, 제어의 역전)**라고 해요.
+이렇게 객체를 만들고 연결하는 **주도권(제어권)이 개발자 코드에서 스프링 컨테이너로 넘어간 것**을 <strong>IoC(Inversion of Control, 제어의 역전)</strong>라고 해요.
 비유하자면 내가 장 봐서 요리하던 것(직접 `new`)에서 **식당에 주문만 하는 것**(필요하다고 선언만)으로 바뀐 거예요.
 IoC는 "제어권이 넘어갔다"는 큰 개념이고, DI는 그걸 실현하는 구체적인 방법(넣어 주기)이에요.
 
@@ -220,9 +220,9 @@ public class QuestionController {
 ## 2. JPA 엔티티: 자바 클래스가 DB 테이블이 되기까지
 
 **JPA**는 자바 객체를 DB 테이블에 저장하고 꺼내 주는 표준 기술이에요. 스프링 부트에서는 **Hibernate**가 실제로 그 일을 해요.
-**엔티티(Entity)**는 "DB 테이블과 짝지어진 자바 클래스"예요.
-비유하면 엔티티 클래스는 **엑셀 표의 머리글(열 이름)**이고, 객체 하나는 **표의 한 줄**이에요.
-그리고 객체를 DB에 저장해서 프로그램이 꺼져도 남게 하는 것을 **영속성(persistence)**이라고 해요. JPA의 P가 바로 이거예요.
+<strong>엔티티(Entity)</strong>는 "DB 테이블과 짝지어진 자바 클래스"예요.
+비유하면 엔티티 클래스는 <strong>엑셀 표의 머리글(열 이름)</strong>이고, 객체 하나는 **표의 한 줄**이에요.
+그리고 객체를 DB에 저장해서 프로그램이 꺼져도 남게 하는 것을 <strong>영속성(persistence)</strong>이라고 해요. JPA의 P가 바로 이거예요.
 
 아래는 `Question` 엔티티예요. "question 테이블을 이런 열들로 만들고, 이 클래스와 짝지어 줘"라는 코드예요.
 
@@ -244,7 +244,7 @@ public class Question extends BaseEntity {
 ```
 
 1. `@Entity`: "이 클래스는 테이블과 짝이야"라는 표시예요. 이게 없으면 JPA가 이 클래스를 무시해요.
-2. `@Id`: 이 필드가 **기본키(PK)**예요. 기본키는 한 줄을 다른 줄과 구별하는 고유 번호예요. 주민등록번호 같은 거죠.
+2. `@Id`: 이 필드가 <strong>기본키(PK)</strong>예요. 기본키는 한 줄을 다른 줄과 구별하는 고유 번호예요. 주민등록번호 같은 거죠.
 3. `@GeneratedValue(strategy = GenerationType.IDENTITY)`: id 값을 우리가 넣지 않고 **DB의 auto_increment(자동 증가)에 맡겨요.** 저장할 때마다 1, 2, 3...이 자동으로 붙어요. 그래서 `builder()`로 만들 때 id를 안 넣는 거예요.
 4. `@Column(length = 100, nullable = false)`: 제목 열은 **최대 100글자**이고 **비어 있으면 안 돼요(NOT NULL)**.
 5. `@Column(columnDefinition = "TEXT")`: 열의 DB 타입을 **TEXT**로 지정해요. 문자열은 기본적으로 길이 제한이 있는 VARCHAR 계열로 만들어지는데, 질문 본문은 길 수 있어서 긴 글용 TEXT로 바꾼 거예요.
@@ -263,7 +263,7 @@ DB의 auto_increment가 정해요 (개발자가 넣지 않아요). `length = 100
 
 ## 3. 연관관계: 질문 하나에 답변 여러 개
 
-질문 하나에는 답변이 여러 개 달려요. DB에서는 이 관계를 **외래키(FK, Foreign Key)**로 표현해요.
+질문 하나에는 답변이 여러 개 달려요. DB에서는 이 관계를 <strong>외래키(FK, Foreign Key)</strong>로 표현해요.
 FK는 **"나는 저 테이블의 몇 번 줄과 연결돼 있어"라고 적어 두는 열**이에요.
 비유하자면 답변마다 붙은 **"3번 질문의 답변입니다" 꼬리표**예요.
 중요한 점은 꼬리표가 **답변 쪽**에 붙는다는 거예요. 질문 한 줄에 답변 번호 100개를 적을 수는 없지만, 답변 한 줄에 질문 번호 하나는 적을 수 있으니까요.
@@ -303,7 +303,7 @@ public class Question extends BaseEntity {
 
 1. `@OneToMany`: 질문 하나(One)에 답변 여러 개(Many)예요.
 2. `mappedBy = "question"`: "FK는 내가 아니라 **`Answer` 클래스의 `question` 필드**가 관리해"라는 뜻이에요. 즉 **이쪽은 주인이 아니고**, 조회용 거울이에요. 이걸 안 쓰면 JPA는 두 쪽을 별개의 관계로 보고 쓸데없는 연결 테이블까지 만들려고 해요.
-3. `cascade = CascadeType.ALL`: **cascade(영속성 전이)**는 부모에게 한 일을 자식에게도 똑같이 해 주는 거예요. 도미노처럼요. 질문을 저장하거나 삭제하면 답변 목록에도 같은 작업이 전파돼요.
+3. `cascade = CascadeType.ALL`: <strong>cascade(영속성 전이)</strong>는 부모에게 한 일을 자식에게도 똑같이 해 주는 거예요. 도미노처럼요. 질문을 저장하거나 삭제하면 답변 목록에도 같은 작업이 전파돼요.
 4. `orphanRemoval = true`: 부모와 연결이 끊긴 자식, 즉 **고아 객체를 자동으로 삭제**해요. 3번과 합치면 **질문을 삭제할 때 달린 답변도 함께 삭제**돼요. 이게 없으면 답변이 FK로 질문을 붙잡고 있어서 질문 삭제가 DB 제약 에러로 막혀요.
 5. `@JoinColumn(name="member_id", nullable = false)`: 작성자 FK 열의 이름을 `member_id`로 정하고, 비어 있으면 안 된다고 지정해요. `Answer.question`처럼 `@JoinColumn`을 안 쓰면 이름이 기본 규칙(필드명_id → `question_id`)으로 정해져요.
 
@@ -312,11 +312,11 @@ public class Question extends BaseEntity {
 그림에서 **SQL 실행 순서**를 보세요. 답변(자식)이 먼저 지워지고 질문(부모)이 마지막에 지워져요. 순서가 거꾸로면 답변의 FK가 질문을 붙잡고 있어서 에러가 나요.
 
 **`fetch = FetchType.LAZY`는 왜 붙일까요?**
-**LAZY(지연 로딩)**는 연관된 객체를 **실제로 사용할 때** DB에서 가져오는 방식이에요.
+<strong>LAZY(지연 로딩)</strong>는 연관된 객체를 **실제로 사용할 때** DB에서 가져오는 방식이에요.
 질문을 조회하면 작성자(`author`)나 답변 목록은 일단 **프록시**로 채워 둬요. 프록시는 진짜 객체인 척하는 **빈 껍데기 대리인**이에요.
 그러다 `question.getAuthor().getUsername()`처럼 진짜 값을 꺼내는 순간 그때 SELECT가 나가요.
 비유하자면 **택배 송장만 먼저 받고, 상자는 열어 볼 때 가져오는 것**이에요.
-반대 개념인 **EAGER(즉시 로딩)**는 질문을 조회할 때 연관 객체까지 한 번에 가져와요. 안 쓰는 데이터까지 매번 끌고 오게 되죠.
+반대 개념인 <strong>EAGER(즉시 로딩)</strong>는 질문을 조회할 때 연관 객체까지 한 번에 가져와요. 안 쓰는 데이터까지 매번 끌고 오게 되죠.
 참고로 `@ManyToOne`은 기본값이 EAGER라서 교수님이 LAZY를 직접 지정하셨어요. `@OneToMany`는 원래 기본값이 LAZY예요.
 
 ![그림 5. LAZY 로딩과 프록시](img/05-lazy-proxy.svg)
@@ -362,8 +362,8 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
 5. `findAll(Pageable)`: Day 1에서 본 페이징이에요.
 
 **`Optional`은 왜 쓸까요?**
-`findById(1L)`의 반환 타입은 `Question`이 아니라 **`Optional<Question>`**이에요.
-`Optional`은 **"값이 있을 수도, 없을 수도 있는 상자"**예요. 1번 질문이 없을 수도 있잖아요.
+`findById(1L)`의 반환 타입은 `Question`이 아니라 <strong>`Optional<Question>`</strong>이에요.
+`Optional`은 <strong>"값이 있을 수도, 없을 수도 있는 상자"</strong>예요. 1번 질문이 없을 수도 있잖아요.
 그냥 `Question`을 돌려주면 없을 때 `null`이 오고, 그걸 모르고 쓰면 NullPointerException이 터져요.
 상자로 주면 꺼내는 쪽이 "없으면 어떻게 할지"를 반드시 정해야 해서 안전해요.
 
@@ -388,7 +388,7 @@ Question question = questionRepository.findById(id)
 ## 5. 테스트: `@SpringBootTest`
 
 수업에서 `QuestionRepositoryTest`로 저장, 조회, 수정, 삭제를 확인했죠.
-테스트 코드는 **"내 코드가 기대대로 동작하는지 자동으로 확인하는 코드"**예요. 매번 웹 화면을 띄워 눌러 보지 않아도 돼요.
+테스트 코드는 <strong>"내 코드가 기대대로 동작하는지 자동으로 확인하는 코드"</strong>예요. 매번 웹 화면을 띄워 눌러 보지 않아도 돼요.
 
 아래 코드는 스프링을 통째로 띄운 뒤 Repository 빈을 받아서, 제목으로 조회한 결과가 1번 질문인지 확인하는 테스트예요.
 
@@ -488,7 +488,7 @@ public class QuestionController {
 ```
 
 1. `@RequestMapping("/question")`: 이 컨트롤러의 모든 주소 앞에 `/question`이 붙어요. 그래서 `@GetMapping("/list")`는 실제로 `/question/list`예요.
-2. `return "question/list"`: 이 문자열은 **글자 그대로 응답되는 게 아니라 화면(뷰) 이름**이에요. Thymeleaf가 `templates/` + `question/list` + `.html`, 즉 **`templates/question/list.html`**을 찾아 HTML로 그려서 보내요.
+2. `return "question/list"`: 이 문자열은 **글자 그대로 응답되는 게 아니라 화면(뷰) 이름**이에요. Thymeleaf가 `templates/` + `question/list` + `.html`, 즉 <strong>`templates/question/list.html`</strong>을 찾아 HTML로 그려서 보내요.
 
 반대로 아래 코드는 화면 없이 **데이터(객체)를 그대로** 돌려줘요.
 
@@ -503,7 +503,7 @@ public class DataController {
 }
 ```
 
-1. `@RestController`는 **`@Controller` + `@ResponseBody`**예요.
+1. `@RestController`는 <strong>`@Controller` + `@ResponseBody`</strong>예요.
 2. `@ResponseBody`가 붙으면 반환값을 화면 이름으로 해석하지 않아요. **객체를 JSON으로 바꿔서 응답 본문에 그대로** 담아요. JSON은 `{"x":10, ...}`처럼 데이터를 주고받는 텍스트 형식이에요.
 3. 그래서 `/data`에 접속하면 HTML 화면이 아니라 데이터 글자가 보여요. 앱이나 프런트엔드에 데이터만 줄 때(REST API) 써요.
 
@@ -522,7 +522,7 @@ public String createQeustion(@Valid QuestionDto questionDto, BindingResult bindi
 }
 ```
 
-1. `"redirect:"`로 시작하면 뷰 이름이 아니에요. 스프링은 브라우저에게 **"`/question/list`로 새로 GET 요청을 보내"**라는 응답(**302 리다이렉트**)을 보내요.
+1. `"redirect:"`로 시작하면 뷰 이름이 아니에요. 스프링은 브라우저에게 <strong>"`/question/list`로 새로 GET 요청을 보내"</strong>라는 응답(**302 리다이렉트**)을 보내요.
 2. 브라우저는 그 말을 듣고 스스로 `/question/list`를 다시 요청해요. 그래서 **주소창도 `/question/list`로 바뀌어요.**
 
 **리다이렉트**는 비유하자면 창구 직원이 "그 업무는 3번 창구로 가세요"라고 **안내만 하고, 내가 직접 3번 창구로 다시 가는 것**이에요.
@@ -530,7 +530,7 @@ public String createQeustion(@Valid QuestionDto questionDto, BindingResult bindi
 **왜 저장 후에 굳이 리다이렉트할까요?**
 리다이렉트 없이 바로 화면을 그리면 주소창에 POST 요청이 남아요. 그 상태에서 새로고침(F5)하면 **질문이 또 등록돼요.**
 리다이렉트하면 마지막 요청이 GET이라 새로고침해도 목록만 다시 보여요.
-이 패턴을 **PRG(Post → Redirect → Get)**라고 해요.
+이 패턴을 <strong>PRG(Post → Redirect → Get)</strong>라고 해요.
 
 ![그림 6. 화면 이름 반환 vs redirect](img/06-view-vs-redirect.svg)
 
@@ -589,7 +589,7 @@ public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model mod
 <th:block layout:fragment="script"></th:block>
 ```
 
-1. `layout:fragment="content"`: **"content라는 이름의 빈자리"**예요. 각 페이지의 본문이 여기 들어와요.
+1. `layout:fragment="content"`: <strong>"content라는 이름의 빈자리"</strong>예요. 각 페이지의 본문이 여기 들어와요.
 2. `layout:fragment="script"`: 페이지마다 다른 자바스크립트가 들어올 빈자리예요.
 3. `th:replace="~{fragments/header::header}"`: **`fragments/header.html` 파일 안에서 `th:fragment="header"`로 이름 붙인 부분**을 가져와 이 `<header>` 태그를 **통째로 교체**해요. `~{파일경로::조각이름}` 형식이에요.
 
@@ -616,7 +616,7 @@ public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model mod
 </div>
 ```
 
-1. `layout:decorate="~{layouts/layout}"`: **"`layouts/layout.html`을 틀로 써서 나를 꾸며 줘"**라는 뜻이에요.
+1. `layout:decorate="~{layouts/layout}"`: <strong>"`layouts/layout.html`을 틀로 써서 나를 꾸며 줘"</strong>라는 뜻이에요.
 2. `layout:fragment="content"`: 이 `<div>`가 틀의 **content 빈자리에 끼워질** 내용이에요. 이름이 틀과 같아야 맞물려요.
 3. 결과적으로 브라우저에는 "공통 헤더 + 질문 리스트 본문 + 공통 푸터"가 합쳐진 한 페이지가 가요.
 
@@ -627,7 +627,7 @@ public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model mod
 ### 8-2. 폼과 DTO 연결: `th:object`, `th:field`
 
 회원가입 폼은 입력칸이 `MemberDto`의 필드와 짝지어져 있어요.
-아래 코드는 **"이 폼은 memberDto 객체를 위한 거고, 이 입력칸은 그 객체의 username 필드야"**라고 연결하는 코드예요.
+아래 코드는 <strong>"이 폼은 memberDto 객체를 위한 거고, 이 입력칸은 그 객체의 username 필드야"</strong>라고 연결하는 코드예요.
 
 ```html
 <form th:action="@{/member/signup}" th:object="${memberDto}" method="post">
@@ -637,7 +637,7 @@ public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model mod
 ```
 
 1. `th:object="${memberDto}"`: 이 폼이 다룰 객체를 정해요. 그래서 컨트롤러가 `signup(MemberDto memberDto)`로 받아 모델에 넣어 두는 거예요.
-2. `th:field="*{username}"`: `*{...}`는 **"위에서 정한 객체(memberDto)의 필드"**를 가리켜요. `th:field`는 input에 `id="username"`, `name="username"`, `value="(현재 값)"`을 **자동으로** 만들어요.
+2. `th:field="*{username}"`: `*{...}`는 <strong>"위에서 정한 객체(memberDto)의 필드"</strong>를 가리켜요. `th:field`는 input에 `id="username"`, `name="username"`, `value="(현재 값)"`을 **자동으로** 만들어요.
    - `name`이 DTO 필드명과 같아야 제출할 때 값이 DTO에 들어가요.
    - `value`가 채워져서, 검증에 실패해 다시 돌아와도 **입력한 값이 남아 있어요.**
 3. `#fields.hasErrors('username')`: username에 검증 에러가 있으면 true예요.
