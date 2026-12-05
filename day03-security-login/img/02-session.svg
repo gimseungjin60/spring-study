@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="450" viewBox="0 0 880 450" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="450" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 2. 세션: 로그인 상태를 기억하는 방법 (번호표와 보관함)</text>
+
+  <!-- browser -->
+  <rect x="20" y="60" width="220" height="290" rx="12" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="130" y="88" font-size="16" font-weight="bold" fill="#111827" text-anchor="middle">브라우저</text>
+  <rect x="38" y="150" width="184" height="64" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="130" y="174" font-size="13" fill="#111827" text-anchor="middle">쿠키 (번호표)</text>
+  <text x="130" y="198" font-size="13" font-family="Consolas, monospace" fill="#111827" text-anchor="middle">JSESSIONID=A1B2</text>
+  <text x="130" y="250" font-size="12" fill="#4b5563" text-anchor="middle">요청할 때마다</text>
+  <text x="130" y="268" font-size="12" fill="#4b5563" text-anchor="middle">번호표를 자동으로 함께 보냄</text>
+
+  <!-- server -->
+  <rect x="520" y="60" width="340" height="290" rx="12" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+  <text x="690" y="88" font-size="16" font-weight="bold" fill="#111827" text-anchor="middle">서버 (스프링)</text>
+  <rect x="540" y="108" width="300" height="120" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+  <text x="556" y="134" font-size="14" font-weight="bold" fill="#111827">세션 보관함 A1B2</text>
+  <rect x="556" y="146" width="268" height="68" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="570" y="170" font-size="13" font-weight="bold" fill="#111827">SecurityContext (출입증)</text>
+  <text x="570" y="196" font-size="13" fill="#111827">이름: hong / 권한: ROLE_USER</text>
+  <rect x="540" y="244" width="300" height="50" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="556" y="274" font-size="13" fill="#6b7280">세션 보관함 C3D4 (다른 사용자 것)</text>
+  <text x="690" y="324" font-size="12" fill="#4b5563" text-anchor="middle">사용자마다 보관함이 따로 있어요</text>
+
+  <!-- arrows -->
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="516" y1="140" x2="244" y2="140"/>
+    <line x1="244" y1="250" x2="516" y2="250"/>
+  </g>
+  <g font-size="13" fill="#111827" text-anchor="middle">
+    <text x="380" y="118" font-weight="bold">① 로그인 성공 응답</text>
+    <text x="380" y="162" font-family="Consolas, monospace" font-size="12">Set-Cookie: JSESSIONID=A1B2</text>
+    <text x="380" y="180" font-size="12" fill="#4b5563">(번호표 발급)</text>
+    <text x="380" y="228" font-weight="bold">② 다음 요청</text>
+    <text x="380" y="272" font-family="Consolas, monospace" font-size="12">GET /question/create</text>
+    <text x="380" y="290" font-family="Consolas, monospace" font-size="12">Cookie: JSESSIONID=A1B2</text>
+    <text x="380" y="308" font-size="12" fill="#4b5563">(번호표 제시)</text>
+  </g>
+
+  <!-- bottom -->
+  <rect x="20" y="370" width="840" height="64" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="36" y="396" font-size="14" font-weight="bold" fill="#111827">③ 시큐리티 필터가 A1B2 보관함에서 SecurityContext 를 꺼내, 컨트롤러 도착 전에 세팅</text>
+  <text x="36" y="420" font-size="13" fill="#111827">→ 다시 로그인하지 않아도 "로그인한 hong" 으로 처리되고, 컨트롤러에서 Principal 로 꺼내 쓸 수 있어요</text>
+</svg>

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="480" viewBox="0 0 880 480" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="480" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 3. 두 겹의 문: URL 보안 → 메서드 보안 (/question/create 예시)</text>
+
+  <g font-size="14" font-weight="bold" fill="#374151" text-anchor="middle">
+    <text x="95" y="66">요청</text>
+    <text x="305" y="66">문 1: URL 보안 (필터)</text>
+    <text x="565" y="66">문 2: 메서드 보안</text>
+    <text x="795" y="66">결과</text>
+  </g>
+  <line x1="20" y1="76" x2="860" y2="76" stroke="#d1d5db" stroke-width="1"/>
+
+  <g font-size="13" fill="#111827">
+    <!-- Row A -->
+    <text x="20" y="100" font-size="14" font-weight="bold" fill="#1d4ed8">A. 비로그인 사용자가 접속</text>
+    <rect x="20" y="110" width="150" height="80" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="32" y="138">비로그인 사용자</text>
+    <text x="32" y="162" font-size="12" font-family="Consolas, monospace">GET</text>
+    <text x="32" y="180" font-size="12" font-family="Consolas, monospace">/question/create</text>
+    <rect x="200" y="110" width="210" height="80" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="214" y="138" font-family="Consolas, monospace" font-size="12">/question/** permitAll</text>
+    <text x="214" y="164" font-weight="bold" fill="#047857">→ 통과</text>
+    <rect x="440" y="110" width="250" height="80" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="454" y="134" font-family="Consolas, monospace" font-size="12">@PreAuthorize</text>
+    <text x="454" y="154" font-family="Consolas, monospace" font-size="12">("isAuthenticated()")</text>
+    <text x="454" y="178" font-weight="bold" fill="#b91c1c">익명 사용자 → 거부</text>
+    <rect x="720" y="110" width="150" height="80" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="732" y="134" font-weight="bold">로그인 페이지로</text>
+    <text x="732" y="156" font-size="12">로그인 성공 후</text>
+    <text x="732" y="176" font-size="12">원래 주소로 복귀</text>
+
+    <!-- Row B -->
+    <text x="20" y="234" font-size="14" font-weight="bold" fill="#1d4ed8">B. 로그인한 hong 이 접속</text>
+    <rect x="20" y="244" width="150" height="80" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="32" y="272">로그인한 hong</text>
+    <text x="32" y="296" font-size="12" font-family="Consolas, monospace">GET</text>
+    <text x="32" y="314" font-size="12" font-family="Consolas, monospace">/question/create</text>
+    <rect x="200" y="244" width="210" height="80" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="214" y="272" font-family="Consolas, monospace" font-size="12">/question/** permitAll</text>
+    <text x="214" y="298" font-weight="bold" fill="#047857">→ 통과</text>
+    <rect x="440" y="244" width="250" height="80" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="454" y="268" font-family="Consolas, monospace" font-size="12">@PreAuthorize</text>
+    <text x="454" y="288" font-family="Consolas, monospace" font-size="12">("isAuthenticated()")</text>
+    <text x="454" y="312" font-weight="bold" fill="#047857">로그인함 → 통과</text>
+    <rect x="720" y="244" width="150" height="80" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="732" y="270" font-size="12" font-family="Consolas, monospace">createInputForm</text>
+    <text x="732" y="292" font-size="12">메서드 실행</text>
+    <text x="732" y="312" font-size="12">→ 질문 등록 폼</text>
+
+    <!-- Row C -->
+    <text x="20" y="368" font-size="14" font-weight="bold" fill="#b91c1c">C. 만약 @EnableMethodSecurity 줄을 지웠다면? (비로그인)</text>
+    <rect x="20" y="378" width="150" height="80" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="32" y="406">비로그인 사용자</text>
+    <text x="32" y="430" font-size="12" font-family="Consolas, monospace">GET</text>
+    <text x="32" y="448" font-size="12" font-family="Consolas, monospace">/question/create</text>
+    <rect x="200" y="378" width="210" height="80" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="214" y="406" font-family="Consolas, monospace" font-size="12">/question/** permitAll</text>
+    <text x="214" y="432" font-weight="bold" fill="#047857">→ 통과</text>
+    <rect x="440" y="378" width="250" height="80" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="454" y="406" font-weight="bold" fill="#6b7280">@PreAuthorize 무시됨</text>
+    <text x="454" y="430" font-size="12" fill="#6b7280">스위치가 꺼져서</text>
+    <text x="454" y="448" font-size="12" fill="#6b7280">문이 없는 것과 같아요</text>
+    <rect x="720" y="378" width="150" height="80" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="732" y="406" font-weight="bold" fill="#b91c1c">등록 폼이 열림</text>
+    <text x="732" y="430" font-size="12">= 보안 구멍</text>
+    <text x="732" y="448" font-size="12">(에러도 안 남)</text>
+  </g>
+
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="170" y1="150" x2="196" y2="150"/>
+    <line x1="410" y1="150" x2="436" y2="150"/>
+    <line x1="690" y1="150" x2="716" y2="150"/>
+    <line x1="170" y1="284" x2="196" y2="284"/>
+    <line x1="410" y1="284" x2="436" y2="284"/>
+    <line x1="690" y1="284" x2="716" y2="284"/>
+    <line x1="170" y1="418" x2="196" y2="418"/>
+    <line x1="410" y1="418" x2="436" y2="418"/>
+    <line x1="690" y1="418" x2="716" y2="418"/>
+  </g>
+</svg>

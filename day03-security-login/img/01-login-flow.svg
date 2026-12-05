@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="760" viewBox="0 0 880 760" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="760" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 1. 로그인 버튼을 누르면 일어나는 일</text>
+
+  <g font-size="14" fill="#111827">
+    <!-- 1 -->
+    <rect x="20" y="56" width="520" height="66" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="80" font-weight="bold">① 브라우저: POST /member/login</text>
+    <text x="36" y="106" font-size="13" font-family="Consolas, monospace">username=hong, password=1234(평문), _csrf=토큰</text>
+
+    <!-- 2 -->
+    <rect x="20" y="150" width="520" height="66" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="174" font-weight="bold">② CSRF 필터: 토큰 확인</text>
+    <text x="36" y="200" font-size="13">토큰이 맞으면 다음 필터로 통과</text>
+    <rect x="580" y="150" width="280" height="66" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="596" y="174" font-weight="bold">토큰 없음 / 틀림</text>
+    <text x="596" y="200" font-size="13">→ 403 Forbidden 으로 끝</text>
+
+    <!-- 3 -->
+    <rect x="20" y="244" width="520" height="84" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="268" font-weight="bold">③ 로그인 처리 필터</text>
+    <text x="36" y="292" font-size="13" font-family="Consolas, monospace">UsernamePasswordAuthenticationFilter</text>
+    <text x="36" y="316" font-size="13">폼에서 username, password를 꺼냄 (아직 확인 전)</text>
+    <rect x="580" y="244" width="280" height="84" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+    <text x="596" y="270" font-size="13" font-weight="bold">MemberController 에는</text>
+    <text x="596" y="292" font-size="13">@PostMapping("/login") 이 없어요.</text>
+    <text x="596" y="314" font-size="13">POST는 이 필터가 받아요.</text>
+
+    <!-- 4 -->
+    <rect x="20" y="356" width="520" height="66" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="380" font-weight="bold">④ AuthenticationManager → DaoAuthenticationProvider</text>
+    <text x="36" y="406" font-size="13">담당자에게 맡김: (가) 회원 찾기  (나) 비밀번호 비교</text>
+
+    <!-- 5 ours -->
+    <rect x="20" y="450" width="520" height="90" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="3"/>
+    <text x="36" y="474" font-weight="bold">⑤ ★ 우리 코드: MemberService.loadUserByUsername("hong")</text>
+    <text x="36" y="499" font-size="13">아이디만 받아 DB에서 회원 조회 → User(UserDetails) 반환</text>
+    <text x="36" y="523" font-size="13">User = 아이디 + BCrypt 암호문 + 권한 [ROLE_USER]</text>
+    <rect x="580" y="450" width="280" height="54" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="596" y="472" font-size="13" font-weight="bold">MySQL member 테이블</text>
+    <text x="596" y="494" font-size="12" font-family="Consolas, monospace">where username = 'hong'</text>
+    <rect x="580" y="512" width="280" height="40" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="596" y="537" font-size="12">회원 없음 → UsernameNotFoundException</text>
+
+    <!-- 6 -->
+    <rect x="20" y="568" width="520" height="56" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="36" y="591" font-weight="bold">⑥ 시큐리티가 비교 (우리 코드 아님)</text>
+    <text x="36" y="613" font-size="13" font-family="Consolas, monospace">passwordEncoder.matches(입력 평문, DB 암호문)</text>
+
+    <!-- 7 -->
+    <rect x="20" y="660" width="420" height="84" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="36" y="684" font-weight="bold">⑦-A 성공: SecurityContext 에 출입증 → 세션에 저장</text>
+    <text x="36" y="708" font-size="13">→ defaultSuccessUrl("/") 로 리다이렉트</text>
+    <text x="36" y="730" font-size="13">(원래 가려던 페이지가 있으면 그곳으로)</text>
+    <rect x="460" y="660" width="400" height="84" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="476" y="684" font-weight="bold">⑦-B 실패: failureUrl("/member/login/error")</text>
+    <text x="476" y="708" font-size="13">→ MemberController.loginError() 가</text>
+    <text x="476" y="730" font-size="13">loginErrorMsg 를 담아 로그인 화면 다시</text>
+  </g>
+
+  <g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)">
+    <line x1="280" y1="122" x2="280" y2="146"/>
+    <line x1="280" y1="216" x2="280" y2="240"/>
+    <line x1="280" y1="328" x2="280" y2="352"/>
+    <line x1="280" y1="422" x2="280" y2="446"/>
+    <line x1="280" y1="540" x2="280" y2="564"/>
+    <line x1="230" y1="624" x2="200" y2="656"/>
+    <line x1="330" y1="624" x2="560" y2="656"/>
+    <line x1="540" y1="183" x2="576" y2="183"/>
+    <line x1="540" y1="470" x2="576" y2="470"/>
+    <line x1="540" y1="526" x2="576" y2="530"/>
+  </g>
+  <text x="140" y="648" font-size="12" fill="#047857">true</text>
+  <text x="570" y="650" font-size="12" fill="#b91c1c">false 또는 ⑤에서 예외</text>
+</svg>

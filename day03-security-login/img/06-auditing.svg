@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="t" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0 L12,7 L0,14 z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></marker>
+  </defs>
+  <rect width="880" height="560" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 6. Auditing: 누가 무엇을 물려받고, createdBy 는 어디서 올까?</text>
+
+  <text x="240" y="62" font-size="15" font-weight="bold" fill="#374151" text-anchor="middle">상속 구조 (속이 빈 화살표 = extends)</text>
+  <text x="675" y="62" font-size="15" font-weight="bold" fill="#374151" text-anchor="middle">createdBy 값은 어디서 올까?</text>
+
+  <g font-size="13" fill="#111827">
+    <!-- BaseTimeEntity -->
+    <rect x="110" y="76" width="260" height="100" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+    <text x="124" y="100" font-size="14" font-weight="bold">BaseTimeEntity</text>
+    <text x="124" y="120" font-size="12" fill="#4b5563">@MappedSuperclass: 테이블 없음</text>
+    <text x="124" y="144" font-family="Consolas, monospace" font-size="12">created  ← @CreatedDate</text>
+    <text x="124" y="164" font-family="Consolas, monospace" font-size="12">updated  ← @LastModifiedDate</text>
+
+    <!-- BaseEntity -->
+    <rect x="20" y="226" width="250" height="90" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+    <text x="34" y="250" font-size="14" font-weight="bold">BaseEntity</text>
+    <text x="34" y="274" font-family="Consolas, monospace" font-size="12">createdBy  ← @CreatedBy</text>
+    <text x="34" y="296" font-family="Consolas, monospace" font-size="12">modifiedBy ← @LastModifiedBy</text>
+
+    <!-- Member -->
+    <rect x="290" y="226" width="170" height="90" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="304" y="250" font-size="14" font-weight="bold">Member</text>
+    <text x="304" y="274" font-size="12">시간만 물려받음</text>
+    <text x="304" y="296" font-size="12">(가입은 로그인 전)</text>
+
+    <!-- Question / Answer -->
+    <rect x="20" y="366" width="115" height="60" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="77" y="392" font-size="14" font-weight="bold" text-anchor="middle">Question</text>
+    <text x="77" y="412" font-size="12" text-anchor="middle">@Entity</text>
+    <rect x="155" y="366" width="115" height="60" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="212" y="392" font-size="14" font-weight="bold" text-anchor="middle">Answer</text>
+    <text x="212" y="412" font-size="12" text-anchor="middle">@Entity</text>
+    <text x="145" y="446" font-size="12" fill="#4b5563" text-anchor="middle">시간 + 작성자 모두 물려받음</text>
+
+    <!-- table -->
+    <rect x="20" y="466" width="440" height="74" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="34" y="490" font-size="14" font-weight="bold">question 테이블에 생기는 컬럼</text>
+    <text x="34" y="512" font-family="Consolas, monospace" font-size="12">id, subject, content, member_id,</text>
+    <text x="34" y="530" font-family="Consolas, monospace" font-size="12">created, updated, created_by, modified_by</text>
+
+    <!-- right flow -->
+    <rect x="490" y="76" width="370" height="62" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="504" y="100" font-weight="bold">① 저장하는 순간</text>
+    <text x="504" y="124" font-family="Consolas, monospace" font-size="12">questionRepository.save(question)</text>
+
+    <rect x="490" y="162" width="370" height="62" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+    <text x="504" y="186" font-weight="bold">② 감시자가 알아챔</text>
+    <text x="504" y="210" font-family="Consolas, monospace" font-size="12">AuditingEntityListener (@EntityListeners)</text>
+
+    <rect x="490" y="248" width="370" height="62" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="504" y="272" font-weight="bold">③ 작성자 담당에게 물어봄</text>
+    <text x="504" y="296" font-family="Consolas, monospace" font-size="12">AuditorAwareImpl.getCurrentAuditor()</text>
+
+    <rect x="490" y="334" width="370" height="62" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="504" y="358" font-weight="bold">④ 현재 로그인 정보 꺼내기</text>
+    <text x="504" y="382" font-family="Consolas, monospace" font-size="12">SecurityContextHolder ... .getName()</text>
+
+    <rect x="490" y="420" width="370" height="62" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="504" y="444" font-weight="bold">⑤ createdBy = "hong"</text>
+    <text x="504" y="468" font-size="12">비로그인 상태였다면 "anonymousUser"</text>
+
+    <rect x="490" y="500" width="370" height="40" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="504" y="525" font-size="12">@EnableJpaAuditing 이 없으면 아무것도 안 채워져요</text>
+  </g>
+
+  <!-- inheritance arrows (hollow) -->
+  <g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#t)">
+    <line x1="145" y1="226" x2="200" y2="180"/>
+    <line x1="375" y1="226" x2="300" y2="180"/>
+    <line x1="77" y1="366" x2="110" y2="320"/>
+    <line x1="212" y1="366" x2="180" y2="320"/>
+  </g>
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="675" y1="138" x2="675" y2="158"/>
+    <line x1="675" y1="224" x2="675" y2="244"/>
+    <line x1="675" y1="310" x2="675" y2="330"/>
+    <line x1="675" y1="396" x2="675" y2="416"/>
+  </g>
+</svg>

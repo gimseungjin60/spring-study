@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="420" viewBox="0 0 880 420" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="420" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 4. 로그인한 사람이 질문의 작성자가 되기까지</text>
+
+  <g font-size="13" fill="#111827">
+    <!-- row 1: left to right -->
+    <rect x="20" y="60" width="190" height="90" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="34" y="86" font-size="14" font-weight="bold">① 세션</text>
+    <text x="34" y="110">JSESSIONID 번호로</text>
+    <text x="34" y="132">찾은 보관함</text>
+
+    <rect x="240" y="60" width="190" height="90" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="254" y="86" font-size="14" font-weight="bold">② SecurityContext</text>
+    <text x="254" y="110">로그인한 hong 의</text>
+    <text x="254" y="132">인증 정보 (출입증)</text>
+
+    <rect x="460" y="60" width="190" height="90" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="474" y="86" font-size="14" font-weight="bold">③ <tspan font-family="Consolas, monospace">Principal</tspan></text>
+    <text x="474" y="110">컨트롤러 파라미터에</text>
+    <text x="474" y="132">스프링이 자동으로 넣음</text>
+
+    <rect x="680" y="60" width="180" height="90" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="694" y="86" font-size="14" font-weight="bold">④ <tspan font-family="Consolas, monospace">getName()</tspan></text>
+    <text x="694" y="110">결과: "hong"</text>
+    <text x="694" y="132" fill="#b91c1c">String 이에요!</text>
+
+    <!-- row 2: right to left -->
+    <rect x="680" y="200" width="180" height="90" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="694" y="226" font-size="14" font-weight="bold">⑤ DB에서 다시 조회</text>
+    <text x="694" y="250" font-family="Consolas, monospace" font-size="12">memberService</text>
+    <text x="694" y="270" font-family="Consolas, monospace" font-size="12">.getMember("hong")</text>
+
+    <rect x="460" y="200" width="190" height="90" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="474" y="226" font-size="14" font-weight="bold">⑥ Member 엔티티</text>
+    <text x="474" y="250" font-family="Consolas, monospace" font-size="12">id = 7</text>
+    <text x="474" y="270" font-family="Consolas, monospace" font-size="12">username = "hong"</text>
+
+    <rect x="240" y="200" width="190" height="90" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="254" y="226" font-size="14" font-weight="bold">⑦ Question 에 연결</text>
+    <text x="254" y="250" font-family="Consolas, monospace" font-size="12">.author(author)</text>
+    <text x="254" y="270" font-family="Consolas, monospace" font-size="12">questionRepository.save</text>
+
+    <rect x="20" y="200" width="190" height="90" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="34" y="226" font-size="14" font-weight="bold">⑧ question 테이블</text>
+    <text x="34" y="250" font-family="Consolas, monospace" font-size="12">member_id = 7</text>
+    <text x="34" y="270" font-size="12">작성자는 FK(id)로 저장</text>
+  </g>
+
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="210" y1="105" x2="236" y2="105"/>
+    <line x1="430" y1="105" x2="456" y2="105"/>
+    <line x1="650" y1="105" x2="676" y2="105"/>
+    <line x1="770" y1="150" x2="770" y2="196"/>
+    <line x1="680" y1="245" x2="654" y2="245"/>
+    <line x1="460" y1="245" x2="434" y2="245"/>
+    <line x1="240" y1="245" x2="214" y2="245"/>
+  </g>
+  <text x="760" y="178" font-size="12" fill="#4b5563" text-anchor="end">String 을 Member 로</text>
+
+  <rect x="20" y="320" width="840" height="84" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+  <text x="36" y="346" font-size="14" font-weight="bold" fill="#111827">왜 작성자를 폼의 hidden 값으로 받지 않을까요?</text>
+  <text x="36" y="370" font-size="13" fill="#111827">사용자가 보낸 값은 개발자 도구로 바꿀 수 있어서, 남의 이름으로 글을 쓸 수 있어요.</text>
+  <text x="36" y="392" font-size="13" fill="#111827">그래서 작성자는 서버가 이미 확인해 둔 SecurityContext(①~④)에서 꺼내요.</text>
+</svg>

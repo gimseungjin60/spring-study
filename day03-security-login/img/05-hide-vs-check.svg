@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="450" viewBox="0 0 880 450" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect width="880" height="450" fill="#ffffff"/>
+  <text x="440" y="32" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">그림 5. 버튼 숨기기는 편의 기능, 서버 검사가 진짜 보안</text>
+
+  <g font-size="13" fill="#111827">
+    <!-- top panel -->
+    <text x="20" y="68" font-size="15" font-weight="bold" fill="#4b5563">화면 쪽: 버튼 숨기기 = 편의 기능 (보안 아님)</text>
+    <rect x="20" y="80" width="250" height="76" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="34" y="108">hong 이 kim 의 글</text>
+    <text x="34" y="132">상세 화면을 엶</text>
+    <rect x="310" y="80" width="250" height="76" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+    <text x="324" y="108" font-family="Consolas, monospace" font-size="12">sec:authorize + th:if</text>
+    <text x="324" y="132">작성자 비교: kim ≠ hong</text>
+    <rect x="600" y="80" width="260" height="76" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+    <text x="614" y="108">수정 · 삭제 버튼이</text>
+    <text x="614" y="132">HTML 에서 아예 빠짐</text>
+
+    <!-- middle warning -->
+    <rect x="20" y="176" width="840" height="40" rx="8" fill="#fff7e6" stroke="#f59e0b" stroke-width="2"/>
+    <text x="440" y="202" font-size="14" font-weight="bold" text-anchor="middle">하지만 버튼이 없어도, 주소는 누구나 주소창에 직접 칠 수 있어요</text>
+
+    <!-- bottom panel -->
+    <text x="20" y="250" font-size="15" font-weight="bold" fill="#047857">서버 쪽: 작성자 검사 = 진짜 보안</text>
+    <rect x="20" y="262" width="195" height="86" rx="10" fill="#eef5ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="32" y="288">주소창에 직접 입력</text>
+    <text x="32" y="314" font-family="Consolas, monospace" font-size="12">GET</text>
+    <text x="32" y="332" font-family="Consolas, monospace" font-size="12">/question/delete/3</text>
+    <rect x="235" y="262" width="195" height="86" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="247" y="288" font-family="Consolas, monospace" font-size="12">@PreAuthorize</text>
+    <text x="247" y="310" font-size="12">isAuthenticated() 통과</text>
+    <text x="247" y="332" font-size="12" fill="#4b5563">(로그인은 했으니까)</text>
+    <rect x="450" y="262" width="195" height="86" rx="10" fill="#fff7e6" stroke="#f59e0b" stroke-width="3"/>
+    <text x="462" y="288" font-weight="bold">★ 작성자 비교</text>
+    <text x="462" y="310" font-size="12">author: kim</text>
+    <text x="462" y="332" font-size="12">principal: hong → 다름</text>
+    <rect x="665" y="262" width="195" height="86" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="677" y="288" font-weight="bold" fill="#047857">예외 발생, 막힘</text>
+    <text x="677" y="310" font-size="12" font-family="Consolas, monospace">ResponseStatusException</text>
+    <text x="677" y="332" font-size="12">삭제 코드 실행 안 됨</text>
+
+    <rect x="665" y="372" width="195" height="62" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="677" y="398" font-size="12" font-weight="bold" fill="#b91c1c">검사가 없었다면?</text>
+    <text x="677" y="420" font-size="12" fill="#b91c1c">kim 의 글이 삭제됨</text>
+  </g>
+
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)">
+    <line x1="270" y1="118" x2="306" y2="118"/>
+    <line x1="560" y1="118" x2="596" y2="118"/>
+    <line x1="215" y1="305" x2="231" y2="305"/>
+    <line x1="430" y1="305" x2="446" y2="305"/>
+    <line x1="645" y1="305" x2="661" y2="305"/>
+  </g>
+</svg>
