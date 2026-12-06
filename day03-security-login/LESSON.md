@@ -53,18 +53,25 @@ Day 2에서는 "어떤 주소는 열어 두고, 어떤 주소는 잠근다"는 *
 사용자가 `login.html`에 아이디와 비밀번호를 입력하고 로그인 버튼을 누르면, 브라우저가 서버로 POST 요청을 보내요. 이 폼이 정확히 무엇을 보내는지 코드로 볼게요 (`div`, `label` 등은 생략했어요).
 
 ```html
+<!-- ① th:action="@{/member/login}" + method="post":
+        POST /member/login으로 보낸다는 뜻이에요. -->
 <form th:action="@{/member/login}"  method="post">
+    <!-- ② 입력한 아이디가 username이라는 이름표를 달고 전송돼요.
+            Day 2의 usernameParameter("username")과 이름이 같아야
+            시큐리티가 꺼낼 수 있어요. -->
     <input type="text" name="username" id="username" class="form-control">
+    <!-- ③ 비밀번호는 password라는 이름표로 전송돼요.
+            이때는 아직 암호화되지 않은 평문이에요. -->
     <input type="password" name="password" id="password" class="form-control">
     <button class="btn btn-primary">로그인</button>
+    <!-- ④ Day 2에서 배운 CSRF 토큰이에요.
+            요청에 이 토큰이 없으면 다음 단계로 가지도 못하고 403이 나요.
+            (th:action을 쓴 폼은 Thymeleaf가 토큰을 자동으로 넣어 줘요.
+            그래서 직접 쓴 이 줄은 사실 중복이고,
+            이 줄만 지워도 403이 나지는 않아요.) -->
     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 </form>
 ```
-
-1. `th:action="@{/member/login}"`, `method="post"`: **POST /member/login**으로 보낸다는 뜻이에요.
-2. `name="username"`: 입력한 아이디가 `username`이라는 이름표를 달고 전송돼요. Day 2의 `usernameParameter("username")`과 이름이 같아야 시큐리티가 꺼낼 수 있어요.
-3. `name="password"`: 비밀번호는 `password`라는 이름표로 전송돼요. 이때는 아직 **암호화되지 않은 평문**이에요.
-4. `_csrf` hidden input: Day 2에서 배운 CSRF 토큰이에요. 요청에 이 토큰이 없으면 다음 단계로 가지도 못하고 403이 나요. (Day 2에서 본 것처럼 `th:action`을 쓴 폼은 Thymeleaf가 이 토큰을 **자동으로** 넣어 줘요. 그래서 교수님이 직접 쓴 이 줄은 사실 중복이고, 이 줄만 지워도 403이 나지는 않아요.)
 
 - **들어오는 것**: `username=hong`, `password=1234`, `_csrf=(토큰)`
 - **다음으로 넘기는 것**: 이 POST 요청 전체가 서버의 시큐리티 필터들에게 가요.
@@ -97,38 +104,58 @@ Day 2에서는 "어떤 주소는 열어 두고, 어떤 주소는 잠근다"는 *
 아이디·비밀번호를 확인하는 과정에서 **우리가 직접 작성한 코드는 이 메서드 하나뿐**이에요. 이 메서드가 하는 일은 "아이디를 받아서, 그 회원을 DB에서 찾고, 시큐리티가 이해하는 `UserDetails` 카드로 바꿔서 돌려주는 것"이에요.
 
 ```java
+// ① @Service로 스프링 빈에 등록돼요.
 @Service
 @RequiredArgsConstructor
+// ② implements UserDetailsService:
+//    "저는 회원 명부 담당자 규격을 지킵니다"라는 선언이에요.
+//    빈 + 이 규격 덕분에, 시큐리티가 회원 명부 담당자를 찾을 때
+//    자동으로 이 클래스를 사용해요. 우리가 어디에 연결해 줄 필요가 없어요.
 public class MemberService implements UserDetailsService {
 
+    // ③ 3단계에서 폼에서 꺼낸 아이디(예: "hong")가 파라미터로 들어와요.
+    //    비밀번호는 들어오지 않아요. 이 메서드는 회원을 찾기만 해요.
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        // ④ DB에서 select ... from member where username = 'hong'이 실행돼요.
+        //    결과가 없을 수도 있어서 Optional<Member>로 받아요.
         Optional<Member> loginMember = memberRepository.findByUsername(username);
+        // ⑤ 그런 아이디가 없으면 UsernameNotFoundException을 던져요.
+        //    시험 포인트: 같은 클래스의 getMember()가 쓰는
+        //    EntityNotFoundException과 헷갈리지 마세요.
+        //    이 예외가 나도 500 에러가 아니라, 시큐리티가 받아서 로그인 실패로 처리해요.
+        //    (시큐리티는 기본적으로 이 예외를 "비밀번호 틀림"과 같은
+        //    BadCredentialsException으로 바꿔서, 두 경우를 밖에서 구분할 수 없게 해요.
+        //    이유는 7단계-B에서 나와요.)
         if(loginMember.isEmpty()){
             throw new UsernameNotFoundException("해당 사용자를 찾을 수 없습니다." + username);
         }
         Member member = loginMember.get();
 
         // 권한
+        // ⑥ 이 사람이 가진 권한 목록이에요.
+        //    GrantedAuthority = "부여된 권한 한 개".
+        //    비유하면 출입증에 찍힌 "일반 직원", "관리자" 같은 도장이에요.
         List<GrantedAuthority> authorities = new ArrayList<>();
+        // ⑦ 이 프로젝트의 규칙은 단순해요.
+        //    아이디가 정확히 "admin"이면 관리자, 나머지는 모두 일반 사용자예요.
+        //    (권한을 DB에 저장하지 않고 코드로 정하는 간단한 방식이에요.)
         if("admin".equals(username)){
+            // ⑧ 권한 도장을 만들어요. MemberRole.ADMIN.getValue()의 값은 "ROLE_ADMIN"이에요.
+            //    왜 ROLE_이 붙는지는 3번 섹션에서 설명할게요.
             authorities.add(new SimpleGrantedAuthority(MemberRole.ADMIN.getValue()));
         } else {
             authorities.add(new SimpleGrantedAuthority(MemberRole.USER.getValue()));
         }
+        // ⑨ 아이디, DB에 저장된 BCrypt 암호문, 권한 목록을 담아 User를 만들어 돌려줘요.
+        //    이 User는 우리 Member 엔티티가 아니라, 스프링 시큐리티가 제공하는
+        //    org.springframework.security.core.userdetails.User 클래스예요.
+        //    이 클래스가 UserDetails 규격을 구현하고 있어서,
+        //    반환 타입이 UserDetails인데도 User를 돌려줄 수 있어요.
         return new User(member.getUsername(), member.getPassword(), authorities);
     }
 }
 ```
-
-1. `implements UserDetailsService`: "저는 회원 명부 담당자 규격을 지킵니다"라는 선언이에요. 그리고 `@Service`로 스프링 빈에 등록되어 있어요. 그래서 시큐리티가 회원 명부 담당자를 찾을 때 **자동으로 이 클래스를 사용**해요. 우리가 어디에 연결해 줄 필요가 없어요.
-2. `loadUserByUsername(String username)`: 3단계에서 폼에서 꺼낸 아이디(예: `"hong"`)가 파라미터로 들어와요. **비밀번호는 들어오지 않아요.** 이 메서드는 회원을 찾기만 해요.
-3. `memberRepository.findByUsername(username)`: DB에서 `select ... from member where username = 'hong'`이 실행돼요. 결과가 없을 수도 있어서 `Optional<Member>`로 받아요.
-4. `if(loginMember.isEmpty())` → `throw new UsernameNotFoundException(...)`: 그런 아이디가 없으면 이 예외를 던져요. **시험 포인트**: 이름이 `UsernameNotFoundException`이에요. 같은 클래스의 `getMember()`가 쓰는 `EntityNotFoundException`과 헷갈리지 마세요. 이 예외가 나도 500 에러가 나는 게 아니라, 시큐리티가 받아서 **로그인 실패**로 처리해요. (시큐리티는 기본적으로 이 예외를 "비밀번호 틀림"과 같은 `BadCredentialsException`으로 바꿔서, 두 경우를 밖에서 구분할 수 없게 만들어요. 이유는 7단계-B에서 나와요.)
-5. `List<GrantedAuthority> authorities`: 이 사람이 가진 **권한 목록**이에요. `GrantedAuthority`는 "부여된 권한 한 개"라는 뜻이고, 비유하면 출입증에 찍힌 **"일반 직원", "관리자" 같은 도장**이에요.
-6. `if("admin".equals(username))`: 이 프로젝트의 규칙은 단순해요. 아이디가 정확히 `"admin"`이면 관리자, 나머지는 모두 일반 사용자예요. (권한을 DB에 저장하지 않고 코드로 정하는 간단한 방식이에요.)
-7. `new SimpleGrantedAuthority(MemberRole.ADMIN.getValue())`: 권한 도장을 만들어요. `MemberRole.ADMIN.getValue()`의 값은 `"ROLE_ADMIN"`이에요. 왜 `ROLE_`이 붙는지는 3번 섹션에서 설명할게요.
-8. `return new User(member.getUsername(), member.getPassword(), authorities);`: **아이디, DB에 저장된 BCrypt 암호문, 권한 목록**을 담아 `User`를 만들어 돌려줘요. 여기서 `User`는 우리 `Member` 엔티티가 아니라, **스프링 시큐리티가 제공하는 `org.springframework.security.core.userdetails.User` 클래스**예요. 이 클래스가 `UserDetails` 규격을 구현하고 있어서, 메서드의 반환 타입이 `UserDetails`인데도 `User`를 돌려줄 수 있어요.
 
 - **들어오는 것**: 아이디 문자열 하나
 - **다음으로 넘기는 것**: `UserDetails`(= 아이디 + 암호문 + 권한 목록)를 4단계의 담당자에게 돌려줘요.
@@ -157,16 +184,18 @@ public class MemberService implements UserDetailsService {
 아이디가 없든(5단계 예외) 비밀번호가 틀리든(6단계 false), 결과는 똑같이 **로그인 실패**예요. 시큐리티는 Day 2의 `failureUrl("/member/login/error")` 설정대로 브라우저를 그 주소로 보내요. 그러면 이번에는 우리 컨트롤러가 받아요.
 
 ```java
+// ① 클래스에 @RequestMapping("/member")가 붙어 있어서
+//    실제 주소는 /member/login/error예요. failureUrl과 정확히 같은 주소예요.
 @GetMapping("/login/error")
 public String loginError(Model model) {
+    // ② 화면에 보여 줄 에러 문구를 loginErrorMsg라는 이름표로 모델에 담아요.
     model.addAttribute("loginErrorMsg", "아이디 또는 비밀번호를 확인해주세요.");
+    // ③ 로그인 화면을 다시 보여 줘요.
+    //    login.html의 <p th:if="${loginErrorMsg}" th:text="${loginErrorMsg}">가
+    //    이번에는 값이 있으니까 빨간 글씨로 문구가 나타나요.
     return "member/login";
 }
 ```
-
-1. `@GetMapping("/login/error")`: 클래스에 `@RequestMapping("/member")`가 붙어 있어서 실제 주소는 `/member/login/error`예요. `failureUrl`과 정확히 같은 주소예요.
-2. `model.addAttribute("loginErrorMsg", ...)`: 화면에 보여 줄 에러 문구를 `loginErrorMsg`라는 이름표로 모델에 담아요.
-3. `return "member/login"`: 로그인 화면을 **다시** 보여 줘요. `login.html`에 있는 `<p th:if="${loginErrorMsg}" th:text="${loginErrorMsg}">`가 이번에는 값이 있으니까 빨간 글씨로 문구가 나타나요.
 
 "아이디가 없습니다" / "비밀번호가 틀렸습니다"를 구분하지 않고 "아이디 또는 비밀번호를 확인해주세요"라고만 보여 주는 데에도 이유가 있어요. 구분해서 알려 주면, 나쁜 사람이 **어떤 아이디가 존재하는지** 알아낼 수 있기 때문이에요.
 
@@ -210,23 +239,24 @@ public String loginError(Model model) {
 권한 이름을 문자열로 여기저기 직접 쓰면 오타가 나기 쉬워요. 그래서 enum으로 한곳에 모아 둔 게 이 코드예요.
 
 ```java
+// ① Lombok이 value를 꺼내는 getValue()를 만들어 줘요.
 @Getter
 public enum MemberRole {
+    // ② ADMIN 상수를 만들면서 생성자에 "ROLE_ADMIN"을 넘겨요.
+    //    그래서 MemberRole.ADMIN.getValue()는 "ROLE_ADMIN"이에요.
     ADMIN("ROLE_ADMIN"),
+    // ③ 마찬가지로 MemberRole.USER.getValue()는 "ROLE_USER"예요.
     USER("ROLE_USER");
 
+    // ④ 각 상수가 가진 문자열 값이에요.
     private String value;
 
+    // ⑤ enum의 생성자예요. 상수를 만들 때 괄호 안의 값을 저장해요.
     MemberRole(String value) {
         this.value = value;
     }
 }
 ```
-
-1. `ADMIN("ROLE_ADMIN")`: `ADMIN`이라는 상수를 만들면서 생성자에 `"ROLE_ADMIN"`을 넘겨요. 그래서 `MemberRole.ADMIN.getValue()`는 `"ROLE_ADMIN"`이에요.
-2. `USER("ROLE_USER")`: 마찬가지로 `MemberRole.USER.getValue()`는 `"ROLE_USER"`예요.
-3. `private String value;` + `@Getter`: 각 상수가 가진 문자열 값과, 그걸 꺼내는 `getValue()`예요 (Lombok이 만들어 줘요).
-4. `MemberRole(String value)`: enum의 생성자예요. 상수를 만들 때 괄호 안의 값을 저장해요.
 
 ### 왜 `ROLE_`을 붙이나요?
 
@@ -263,29 +293,33 @@ Day 2에서 `SecurityConfig`의 `authorizeHttpRequests`로 **주소(URL) 단위*
 
 ```java
 @Configuration
+// ① URL 단위 보안(필터 체인)을 켜는 스위치예요. Day 2 내용이에요.
 @EnableWebSecurity
+// ② 메서드 단위 보안을 켜는 스위치예요.
+//    prePostEnabled = true는 @PreAuthorize(메서드 실행 "전"에 검사)를 쓰겠다는 뜻이에요.
+//    사실 이 값의 기본값이 이미 true라서, @EnableMethodSecurity만 써도 똑같이 동작해요.
+//    교수님은 뜻을 분명히 하려고 적어 둔 거예요.
 @EnableMethodSecurity(prePostEnabled = true)  // @PreAuthorize 애노테이션을 메서드 단위로 사용하기 위해 필요
 public class SecurityConfig {
 ```
-
-1. `@EnableWebSecurity`: URL 단위 보안(필터 체인)을 켜는 스위치예요. Day 2 내용이에요.
-2. `@EnableMethodSecurity(prePostEnabled = true)`: **메서드 단위 보안을 켜는 스위치**예요. `prePostEnabled = true`는 `@PreAuthorize`(메서드 실행 **전**에 검사)를 쓰겠다는 뜻이에요. 사실 `@EnableMethodSecurity`에서는 이 값의 기본값이 이미 `true`라서, `@EnableMethodSecurity`만 써도 똑같이 동작해요. 교수님은 뜻을 분명히 하려고 적어 둔 거예요.
 
 이 줄이 없으면 어떻게 될까요? 컴파일 에러도 안 나고, 실행도 잘 돼요. 그런데 `@PreAuthorize`가 **아무 효과 없이 무시돼요.** 그래서 비로그인 사용자도 질문 등록이 가능해지는, 눈에 잘 안 띄는 보안 구멍이 생겨요. 시험에 "`@PreAuthorize`가 동작하려면 필요한 설정은?"이 나오면 답은 이거예요.
 
 ### `@PreAuthorize` 붙이는 곳
 
 ```java
+// ① 이 메서드가 실행되기 직전에 스프링이 괄호 안의 조건을 검사해요.
+//    조건이 거짓이면 메서드 본문은 아예 실행되지 않아요.
+// ② isAuthenticated() = "로그인한(인증된) 사용자인가?"라는 조건이에요.
+//    함께 자주 나오는 조건: isAnonymous()(로그인 안 한 사용자인가),
+//    hasRole('ADMIN')(관리자인가), permitAll(항상 허용)
 @PreAuthorize("isAuthenticated()") // 로그인한 사용자만 접근 가능
+// ③ 클래스의 @RequestMapping("/question")과 합쳐져서 /question/create예요.
 @GetMapping("/create")
 public String createInputForm(QuestionDto questionDto) {
     return "question/inputForm";
 }
 ```
-
-1. `@PreAuthorize("isAuthenticated()")`: 이 메서드가 **실행되기 직전에** 스프링이 괄호 안의 조건을 검사해요. 조건이 거짓이면 메서드 본문은 아예 실행되지 않아요.
-2. `isAuthenticated()`: "로그인한(인증된) 사용자인가?"라는 조건이에요. 함께 자주 나오는 조건으로는 `isAnonymous()`(로그인 안 한 사용자인가), `hasRole('ADMIN')`(관리자인가), `permitAll`(항상 허용)이 있어요.
-3. `@GetMapping("/create")`: 클래스의 `@RequestMapping("/question")`과 합쳐져서 `/question/create`예요.
 
 ### 비로그인 사용자가 `/question/create`에 가면 어떻게 될까요?
 
@@ -332,31 +366,35 @@ public String createInputForm(QuestionDto questionDto) {
 이 코드는 로그인한 사람을 작성자로 해서 질문을 저장하는 메서드예요.
 
 ```java
+// ① 로그인한 사람만 이 메서드를 실행할 수 있어요. 그래서 아래에서 principal이 null일 걱정이 없어요.
+//    (이 줄이 없으면 비로그인 요청에서 principal.getName()이 NullPointerException을 일으켜요.)
 @PreAuthorize("isAuthenticated()") // 로그인한 사용자만 접근 가능 --> 스프링 시큐리티 설정 필요
 @PostMapping("/create")
+// ② 제목과 내용을 받고 검증해요. Day 2에서 배운 그대로예요.
 public String createQeustion(@Valid QuestionDto questionDto,
                              BindingResult bindingResult,
+                             // ③ 스프링이 SecurityContext에서 꺼내 자동으로 채워 주는 파라미터예요.
+                             //    우리가 만드는 게 아니에요.
                              Principal principal){ // 현재 로그인한 사용자 정보
 
     if(bindingResult.hasErrors()){
         return "question/inputForm";
     }
 
+    // ④ principal.getName() = 로그인한 사람의 username 문자열(예: "hong")이에요.
+    //    Member 객체가 아니에요.
+    // ⑤ 그래서 이 username으로 DB에서 Member 엔티티를 다시 조회해요.
+    //    없으면 EntityNotFoundException을 던져요.
     Member author = memberService.getMember(principal.getName()); // 현재 로그인한 사용자의 Member 엔티티 조회
 
+    // ⑥ 서비스에서 Question.builder()...author(author)...build()로 작성자를 연결하고 save해요.
+    //    이때 question 테이블의 member_id 컬럼(외래키)에 그 회원의 id가 저장돼요.
     questionService.createQuestion(questionDto, author);
 
+    // ⑦ 저장 후 목록으로 이동해요.
     return "redirect:/question/list";
 }
 ```
-
-1. `@PreAuthorize("isAuthenticated()")`: 로그인한 사람만 이 메서드를 실행할 수 있어요. 그래서 아래에서 `principal`이 null일 걱정이 없어요. (이 줄이 없으면 비로그인 사용자의 요청에서 `principal.getName()`이 `NullPointerException`을 일으켜요.)
-2. `@Valid QuestionDto questionDto, BindingResult bindingResult`: 제목과 내용을 받고 검증해요. Day 2에서 배운 그대로예요.
-3. `Principal principal`: 스프링이 SecurityContext에서 꺼내 **자동으로 채워 주는** 파라미터예요. 우리가 만드는 게 아니에요.
-4. `principal.getName()`: 로그인한 사람의 **username 문자열**(예: `"hong"`)이에요. `Member` 객체가 아니에요.
-5. `memberService.getMember(principal.getName())`: 그래서 이 username으로 DB에서 `Member` 엔티티를 **다시 조회**해요. 없으면 `EntityNotFoundException`을 던져요.
-6. `questionService.createQuestion(questionDto, author)`: 서비스에서 `Question.builder()...author(author)...build()`로 작성자를 연결하고 `save`해요. 이때 DB의 question 테이블에는 `member_id` 컬럼(외래키)에 그 회원의 id가 저장돼요.
-7. `return "redirect:/question/list"`: 저장 후 목록으로 이동해요.
 
 데이터가 이동하는 길을 한 줄로 정리하면 이래요.
 **세션 → SecurityContext → `Principal` → `getName()`(username 문자열) → `memberService.getMember()`로 `Member` 조회 → `Question.author`에 연결 → `save` 시 `member_id`로 저장**
@@ -374,9 +412,14 @@ public String createQeustion(@Valid QuestionDto questionDto,
 @GetMapping("/delete/{id}")
 public String deleteQuestion(@PathVariable("id") Long id, Principal principal) {
 
+    // ① 삭제하려는 질문을 DB에서 가져와요.
     Question question = questionService.getQuestion(id);
 
+    // ② question.getAuthor().getUsername() = 그 질문을 "쓴 사람"의 username
+    // ③ principal.getName() = "지금 요청한 사람"의 username
+    // ④ !...equals(...): 둘이 다르면, 즉 남의 글이면 아래로 들어가요.
     if(!question.getAuthor().getUsername().equals(principal.getName())) {
+        // ⑤ 예외를 던져서 에러 응답을 보내요. 삭제 코드까지 가지 못해요.
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "삭제 권한이 없습니다.");
     }
 
@@ -385,12 +428,6 @@ public String deleteQuestion(@PathVariable("id") Long id, Principal principal) {
     return "redirect:/";
 }
 ```
-
-1. `questionService.getQuestion(id)`: 삭제하려는 질문을 DB에서 가져와요.
-2. `question.getAuthor().getUsername()`: 그 질문을 **쓴 사람**의 username이에요.
-3. `principal.getName()`: **지금 요청한 사람**의 username이에요.
-4. `!...equals(...)`: 둘이 다르면, 즉 남의 글이면 →
-5. `throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ...)`: 예외를 던져서 에러 응답을 보내요. 삭제 코드까지 가지 못해요.
 
 작은 관찰 하나만 덧붙일게요. 교수님 코드에서 질문 수정·삭제와 답변 삭제는 `BAD_REQUEST`(400)을, 답변 수정은 `FORBIDDEN`(403)을 써요. 섞여 있는 거예요. 의미상으로는 "누구인지는 알지만 허락할 수 없음"이니까 **403 FORBIDDEN이 더 맞는 표현**이에요.
 
@@ -413,29 +450,45 @@ public String deleteQuestion(@PathVariable("id") Long id, Principal principal) {
 ### 헤더 메뉴 코드
 
 ```html
+<!-- ① xmlns:sec="...": sec:로 시작하는 속성을 쓰겠다는 선언이에요.
+        th:를 쓰려고 xmlns:th를 선언하는 것과 같아요. -->
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
+<!-- ② sec:authorize="isAnonymous()": 로그인하지 않은 사용자에게만 이 <li>를 그려요.
+        그래서 회원 가입과 로그인 메뉴는 비로그인 상태에서만 보여요. -->
 <li class="nav-item" sec:authorize="isAnonymous()">
     <a class="nav-link text-white" href="/member/signup">회원 가입</a>
 </li>
 <li class="nav-item" sec:authorize="isAnonymous()">
     <a class="nav-link text-white" href="/member/login">로그인</a>
 </li>
+<!-- ③ sec:authorize="isAuthenticated()": 로그인한 사용자에게만 그려요.
+        그래서 로그아웃 메뉴는 로그인 후에만 보여요. -->
 <li class="nav-item" sec:authorize="isAuthenticated()">
     <a class="nav-link text-white" href="/member/logout">로그아웃</a>
 </li>
 ```
-
-1. `xmlns:sec="..."`: `sec:`로 시작하는 속성을 쓰겠다는 선언이에요. `th:`를 쓰려고 `xmlns:th`를 선언하는 것과 같아요.
-2. `sec:authorize="isAnonymous()"`: **로그인하지 않은 사용자에게만** 이 `<li>`를 그려요. 그래서 회원 가입과 로그인 메뉴는 비로그인 상태에서만 보여요.
-3. `sec:authorize="isAuthenticated()"`: **로그인한 사용자에게만** 그려요. 그래서 로그아웃 메뉴는 로그인 후에만 보여요.
 
 조건이 거짓이면 그 태그는 **HTML에서 아예 빠져요.** CSS로 숨기는 게 아니라, 브라우저에 도착하는 HTML에 없어요.
 
 ### 상세 화면의 수정 버튼 코드
 
 ```html
+<!-- 태그 안에는 주석을 넣을 수 없어서, 속성 설명을 위에 모아 뒀어요.
+     ① sec:authorize="isAuthenticated()": 먼저 로그인한 사람에게만 그려요.
+     ② th:if 안의 question.author != null and ...:
+        예전에 작성자 없이 저장된 글이면 question.author가 null이라서,
+        .username을 꺼내다가 에러가 나요. 그걸 막는 안전장치예요.
+     ③ #authentication: 템플릿에서 쓸 수 있는 현재 인증 정보 객체예요.
+        SecurityContext에 들어 있는 바로 그것이에요.
+     ④ #authentication.getPrincipal(): 1번 섹션 5단계에서
+        loadUserByUsername이 돌려준 그 User(UserDetails) 객체예요.
+        헷갈림 주의: 4번 섹션의 Principal 파라미터는 인증 정보 "전체"(Authentication)이고,
+        getPrincipal()은 그 안에 담긴 User예요.
+        둘 다 결국 username을 꺼낼 수 있어요 (getName() / getUsername()).
+     ⑤ .getUsername(): 그 사람의 username이에요.
+     ⑥ == question.author.username: 글쓴이와 같을 때만 버튼을 그려요. -->
 <a th:href="@{|/question/modify/${question.id}|}"
    class="btn btn-sm btn-outline-primary"
    sec:authorize="isAuthenticated()"
@@ -444,13 +497,6 @@ public String deleteQuestion(@PathVariable("id") Long id, Principal principal) {
    th:text="수정">수정
 </a>
 ```
-
-1. `sec:authorize="isAuthenticated()"`: 먼저 로그인한 사람에게만 그려요.
-2. `#authentication`: 템플릿에서 쓸 수 있는 **현재 인증 정보** 객체예요. SecurityContext에 들어 있는 바로 그것이에요.
-3. `#authentication.getPrincipal()`: 1번 섹션 5단계에서 `loadUserByUsername`이 돌려준 **그 `User`(UserDetails) 객체**예요. 이름이 비슷해서 헷갈리는데, 4번 섹션의 `Principal` 파라미터는 인증 정보 **전체**(`Authentication`)이고, `getPrincipal()`은 그 안에 담긴 `User`예요. 둘 다 결국 username을 꺼낼 수 있어요 (`getName()` / `getUsername()`).
-4. `.getUsername()`: 그 사람의 username이에요.
-5. `== question.author.username`: 글쓴이와 같을 때만 버튼을 그려요.
-6. `question.author != null and ...`: 예전에 작성자 없이 저장된 글이 있으면 `question.author`가 null이라서, `.username`을 꺼내다가 에러가 나요. 그걸 막는 안전장치예요.
 
 ### ⚠️ 그런데 왜 컨트롤러에서 또 검사하나요?
 
@@ -484,22 +530,27 @@ public String deleteQuestion(@PathVariable("id") Long id, Principal principal) {
 이 프로젝트의 헤더에 있는 로그아웃 링크는 `href="/member/logout"`이에요. 링크를 누르는 건 **GET 요청**이에요. 그래서 교수님은 그 GET 요청을 받는 메서드를 `MemberController`에 직접 만들었어요.
 
 ```java
+// ① 클래스의 /member와 합쳐서 GET /member/logout이에요.
+//    /member/**는 permitAll()이라서 필터에서 막히지 않아요.
 @GetMapping("/logout")
 public String logout(HttpServletRequest request, HttpServletResponse response) {
     log.info("============ LOGOUT ============");
+    // ② 코드 어디에서든 현재 인증 정보를 꺼내는 방법이에요.
+    //    SecurityContextHolder = 지금 요청의 SecurityContext를 들고 있는 보관 장소
+    //    .getContext()로 SecurityContext를, .getAuthentication()으로 그 안의 인증 정보를 꺼내요.
+    //    컨트롤러 파라미터로 Principal을 받을 수 없는 곳
+    //    (예: 7번 섹션의 Auditing 클래스)에서도 이 방법으로 꺼낼 수 있어요.
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    // ③ 인증 정보가 있을 때만 로그아웃 처리를 해요.
     if(authentication != null) {
+        // ④ 시큐리티가 제공하는 로그아웃 도우미예요.
+        //    세션을 무효화하고 SecurityContext를 비워요. 출입증 반납이에요.
         new SecurityContextLogoutHandler().logout(request, response, authentication);
     }
+    // ⑤ 메인 페이지로 보내요.
     return "redirect:/";
 }
 ```
-
-1. `@GetMapping("/logout")`: 클래스의 `/member`와 합쳐서 <strong>GET `/member/logout`</strong>이에요. `/member/**`는 `permitAll()`이라서 필터에서 막히지 않아요.
-2. `SecurityContextHolder.getContext().getAuthentication()`: **코드 어디에서든 현재 인증 정보를 꺼내는 방법**이에요. `SecurityContextHolder`는 지금 요청의 SecurityContext를 들고 있는 보관 장소이고, `.getContext()`로 SecurityContext를, `.getAuthentication()`으로 그 안의 인증 정보를 꺼내요. 컨트롤러 파라미터로 `Principal`을 받을 수 없는 곳(예: 7번 섹션의 Auditing 클래스)에서도 이 방법으로 꺼낼 수 있어요.
-3. `if(authentication != null)`: 인증 정보가 있을 때만 로그아웃 처리를 해요.
-4. `new SecurityContextLogoutHandler().logout(request, response, authentication)`: 시큐리티가 제공하는 로그아웃 도우미예요. **세션을 무효화**하고 **SecurityContext를 비워요.** 출입증 반납이에요.
-5. `return "redirect:/"`: 메인 페이지로 보내요.
 
 `SecurityConfig`에는 `http.logout(Customizer.withDefaults());`도 있어요. 이건 시큐리티의 기본 로그아웃 기능인데, 기본 주소가 <strong>POST `/logout`</strong>이에요. 링크(GET)로는 그 기능을 쓸 수 없어서, 이 프로젝트는 GET `/member/logout`을 직접 만들어 쓰는 거예요.
 
@@ -525,9 +576,14 @@ public String logout(HttpServletRequest request, HttpServletResponse response) {
 
 ```java
 @Configuration
+// ① JPA Auditing 기능을 켜는 스위치예요.
+//    이게 없으면 아래의 @CreatedDate 같은 어노테이션이 아무것도 하지 않아요.
+//    (@EnableMethodSecurity가 없으면 @PreAuthorize가 무시되는 것과 똑같은 패턴이에요.)
 @EnableJpaAuditing
 public class AuditConfig {
 
+    // ② "작성자를 누구로 기록할지" 알려 주는 객체를 빈으로 등록해요.
+    //    아래 "③ 작성자는 어디서 오나"에서 자세히 볼게요.
     @Bean
     public AuditorAware<String> auditorAware() {
         return new AuditorAwareImpl();
@@ -535,23 +591,30 @@ public class AuditConfig {
 }
 ```
 
-1. `@EnableJpaAuditing`: JPA Auditing 기능을 켜는 **스위치**예요. 이게 없으면 아래의 `@CreatedDate` 같은 어노테이션이 아무것도 하지 않아요. (`@EnableMethodSecurity`가 없으면 `@PreAuthorize`가 무시되는 것과 똑같은 패턴이에요.)
-2. `@Bean AuditorAware<String>`: "작성자를 누구로 기록할지" 알려 주는 객체를 빈으로 등록해요. 아래 ③에서 자세히 볼게요.
-
 ### ② 공통 부모 클래스: BaseTimeEntity, BaseEntity
 
 여러 엔티티에 똑같이 들어가는 필드(작성일, 수정일, 작성자)를 부모 클래스 하나에 모아 둔 거예요.
 
 ```java
+// ① 저장·수정 순간을 지켜보다가 값을 채워 주는 "감시자"를 붙여요.
 @EntityListeners(AuditingEntityListener.class)
+// ② "나는 테이블을 만들지 않는 부모 클래스예요.
+//    대신 내 필드를 자식 엔티티의 컬럼으로 물려줄게요"라는 뜻이에요.
+//    그래서 base_time_entity 같은 테이블은 생기지 않고,
+//    question 테이블 안에 created, updated, created_by, modified_by 컬럼이 생겨요.
 @MappedSuperclass
 @Getter
 @Setter
 public class BaseTimeEntity {
+    // ③ 처음 저장할 때의 시간을 넣고,
+    //    updatable = false라서 이후 수정할 때는 바뀌지 않게 막아요.
     @CreatedDate
     @Column(updatable = false)
     private LocalDateTime created;
 
+    // ④ 수정할 때마다 시간을 새로 넣어요.
+    //    처음 저장할 때도 비워 두지 않고 created와 같은 시간을 넣어요.
+    //    (@LastModifiedBy도 마찬가지)
     @LastModifiedDate
     private LocalDateTime updated;
 }
@@ -560,7 +623,10 @@ public class BaseTimeEntity {
 @MappedSuperclass
 @Getter
 @Setter
+// ⑤ 시간 + 작성자 = BaseEntity, 시간만 = BaseTimeEntity예요.
 public class BaseEntity extends BaseTimeEntity{
+    // ⑥ @CreatedBy / @LastModifiedBy: 만든 사람과 마지막으로 수정한 사람을 넣어요.
+    //    이 값은 아래 "③ 작성자는 어디서 오나"의 AuditorAware에게 물어봐서 채워요.
     @CreatedBy
     @Column(updatable = false)
     private String createdBy;
@@ -570,13 +636,6 @@ public class BaseEntity extends BaseTimeEntity{
 }
 ```
 
-1. `@MappedSuperclass`: "나는 **테이블을 만들지 않는** 부모 클래스예요. 대신 내 필드를 자식 엔티티의 **컬럼으로 물려줄게요**"라는 뜻이에요. 그래서 `base_time_entity` 같은 테이블은 생기지 않고, `question` 테이블 안에 `created`, `updated`, `created_by`, `modified_by` 컬럼이 생겨요.
-2. `@EntityListeners(AuditingEntityListener.class)`: 저장·수정 순간을 지켜보다가 값을 채워 주는 **감시자**를 붙여요.
-3. `@CreatedDate` + `@Column(updatable = false)`: 처음 저장할 때의 시간을 넣고, 이후 수정할 때는 **바뀌지 않게** 막아요.
-4. `@LastModifiedDate`: 수정할 때마다 시간을 새로 넣어요. 처음 저장할 때도 비워 두지 않고 `created`와 같은 시간을 넣어요 (`@LastModifiedBy`도 마찬가지).
-5. `@CreatedBy` / `@LastModifiedBy`: 만든 사람과 마지막으로 수정한 사람을 넣어요. 이 값은 ③의 `AuditorAware`에게 물어봐서 채워요.
-6. `BaseEntity extends BaseTimeEntity`: 시간 + 작성자 = `BaseEntity`, 시간만 = `BaseTimeEntity`예요.
-
 누가 무엇을 상속하는지도 시험에 나올 수 있어요.
 - `Question`, `Answer` → `BaseEntity`를 상속해요 (시간 + 작성자).
 - `Member` → `BaseTimeEntity`만 상속해요 (시간만). 회원가입은 **로그인하기 전에** 하는 일이라서, 그 순간에는 기록할 "작성자"가 없기 때문이에요.
@@ -584,25 +643,25 @@ public class BaseEntity extends BaseTimeEntity{
 ### ③ 작성자는 어디서 오나: AuditorAwareImpl
 
 ```java
+// ① AuditorAware<String> = "현재 작성자를 String으로 알려 주는 담당자"라는 규격이에요.
 public class AuditorAwareImpl implements AuditorAware<String> {
+    // ② 엔티티를 저장하거나 수정할 때마다 JPA가 이 메서드를 호출해요.
     @Override
     public Optional<String> getCurrentAuditor() {
+        // ③ 6번 섹션에서 배운 그 방법으로 현재 로그인 정보를 꺼내요.
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         String userId = "";
         if(authentication != null) {
+            // ④ 로그인한 사람의 username이에요.
+            //    이 값이 createdBy와 modifiedBy에 들어가요.
             userId = authentication.getName();
         }
+        // ⑤ 작성자를 Optional에 담아 돌려줘요.
         return Optional.of(userId);
     }
 }
 ```
-
-1. `implements AuditorAware<String>`: "현재 작성자를 String으로 알려 주는 담당자"라는 규격이에요.
-2. `getCurrentAuditor()`: 엔티티를 저장하거나 수정할 때마다 JPA가 이 메서드를 호출해요.
-3. `SecurityContextHolder.getContext().getAuthentication()`: 6번 섹션에서 배운 그 방법으로 **현재 로그인 정보**를 꺼내요.
-4. `authentication.getName()`: 로그인한 사람의 **username**이에요. 이 값이 `createdBy`와 `modifiedBy`에 들어가요.
-5. `return Optional.of(userId)`: 작성자를 Optional에 담아 돌려줘요.
 
 그러니까 `createdBy` 값은 사용자가 폼으로 보낸 값이 **아니라**, 서버의 SecurityContext에서 나온 값이에요. 4번 섹션에서 "작성자는 서버가 확인한 정보에서 꺼내야 한다"고 했던 것과 같은 원리예요. 참고로 로그인하지 않은 상태에서 저장하면, 1번 섹션 8단계에서 말한 익명 사용자의 이름인 `"anonymousUser"`가 들어가요.
 

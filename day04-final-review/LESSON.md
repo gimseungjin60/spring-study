@@ -4,7 +4,7 @@
 수업 시간에 따라 쳐 본 코드인데 "왜 이렇게 쓰는지"는 흐릿했던 부분들이에요. 그 "왜"를 채우는 게 오늘 목표예요.
 
 읽는 방법은 이렇게 해 주세요.
-- 코드 블록이 나오면 **코드 위 설명 → 코드 → 코드 아래 번호 해설** 순서로 읽어요.
+- 코드 블록이 나오면 **코드 위 한 줄 설명 → 코드 안 주석(①②③…)** 순서로 읽어요. 주석은 바로 아래 줄을 설명해요.
 - 섹션 끝의 **✋ 확인 질문**은 정답을 열기 전에 꼭 스스로 먼저 답해 보세요. 입으로 말해 봐도 좋아요.
 - 모든 코드는 교수님 코드(`SBB_2026`)를 그대로 가져왔어요.
 
@@ -29,14 +29,20 @@
 
 ```java
 public class OrderManager {
+    // ① 주석 처리된 HyundaiMaker 두 줄이 중요해요.
+    //    현대차로 바꾸고 싶을 때마다 판매상 코드의
+    //    필드 타입과 new 부분을 "직접 고쳐야" 한다는 뜻이에요.
 //    private HyundaiMaker maker;
+    // ② 필드 타입이 KiaMaker라는 "구체적인 클래스"예요.
     private KiaMaker maker;
 
     public OrderManager() {
 //        maker = new HyundaiMaker();
+        // ③ 판매상이 "직접" 기아 제조사를 만들어요.
         maker = new KiaMaker();
     }
 
+    // ④ 1000원을 내고 maker.sell(money)로 차를 받아요.
     public void order(){
         Money money = new Money(1000);
         System.out.println("판매상(입금) : " + money.getAmount());
@@ -45,11 +51,6 @@ public class OrderManager {
     }
 }
 ```
-
-1. `private KiaMaker maker;`: 필드의 타입이 **`KiaMaker`라는 구체적인 클래스**예요.
-2. `maker = new KiaMaker();`: 판매상이 **직접** 기아 제조사를 만들어요.
-3. 주석 처리된 두 줄(`HyundaiMaker`)이 중요해요. 현대차로 바꾸고 싶을 때마다 **판매상 코드의 필드 타입과 `new` 부분을 직접 고쳐야** 한다는 뜻이에요.
-4. `order()`: 1000원을 내고 `maker.sell(money)`로 차를 받아요.
 
 **무엇이 불편할까요?** 이런 상태를 <strong>강한 결합(결합도가 높다)</strong>이라고 해요.
 **결합도**는 "한 클래스가 다른 클래스에 얼마나 꽉 묶여 있나"를 말해요.
@@ -66,24 +67,28 @@ public class OrderManager {
 아래는 그 "약속"이에요. "제조사라면 누구나 돈을 받고 차를 파는 `sell` 메서드를 가져야 한다"는 뜻이에요.
 
 ```java
+// ① 구현 내용 없이 "메서드 모양만" 정해 둔 약속이에요.
+// ② HyundaiMaker와 KiaMaker는 둘 다
+//    implements CarMaker로 이 약속을 지켜요.
 public interface CarMaker {
     public Car sell(Money money);
 }
 ```
 
-1. `interface CarMaker`: 구현 내용 없이 **메서드 모양만** 정해 둔 약속이에요.
-2. `HyundaiMaker`와 `KiaMaker`는 둘 다 `implements CarMaker`로 이 약속을 지켜요.
-
 이제 판매상은 아래처럼 바뀌어요. 이 코드는 **어떤 제조사든 생성자나 세터로 받아서** 그 제조사에게 주문하는 판매상이에요.
 
 ```java
 public class OrderManager {
+    // ① 필드 타입이 구체 클래스가 아니라 "인터페이스"예요.
+    //    현대든 기아든 다 담을 수 있어요.
     private CarMaker maker;
 
+    // ② 제조사를 생성자로 받아요. 이것을 "생성자 주입"이라고 해요.
     public OrderManager(CarMaker maker) {
         this.maker = maker;
     }
 
+    // ③ 나중에 세터로 바꿔 끼울 수도 있어요. 이것은 "세터 주입"이에요.
     public void setMaker(CarMaker maker) {
         this.maker = maker;
     }
@@ -91,26 +96,22 @@ public class OrderManager {
 }
 ```
 
-1. `private CarMaker maker;`: 필드 타입이 구체 클래스가 아니라 **인터페이스**예요. 현대든 기아든 다 담을 수 있어요.
-2. `OrderManager(CarMaker maker)`: 제조사를 **생성자로 받아요.** 이것을 **생성자 주입**이라고 해요.
-3. `setMaker(CarMaker maker)`: 나중에 세터로 바꿔 끼울 수도 있어요. 이것은 **세터 주입**이에요.
-
 그럼 누가 제조사를 만들어서 넣어 줄까요? 아래 `main`이 그 일을 해요. 제조사를 만들고 판매상에게 꽂아 주는 "조립" 코드예요.
 
 ```java
 public class InterfaceMain {
     public static void main(String[] args) {
+        // ① 제조사를 main에서 만들어요.
+        //    기아로 바꾸고 싶으면 main의 이 한 줄만 바꾸면 돼요.
+        //    판매상 코드는 손대지 않아요.
         CarMaker maker = new HyundaiMaker();
+        // ② 만든 제조사를 판매상에게 "넣어 줘요".
         OrderManager orderManager = new OrderManager(maker);
 //        orderManager.setMaker(maker);
         orderManager.order();
     }
 }
 ```
-
-1. `new HyundaiMaker()`: 제조사를 `main`에서 만들어요.
-2. `new OrderManager(maker)`: 만든 제조사를 판매상에게 **넣어 줘요**.
-3. 기아로 바꾸고 싶으면 **`main`의 한 줄만** 바꾸면 돼요. 판매상 코드는 손대지 않아요.
 
 이렇게 **필요한 객체(의존 객체)를 내가 만들지 않고 밖에서 넣어 받는 것**을 <strong>DI(Dependency Injection, 의존성 주입)</strong>라고 해요.
 비유하자면 **콘센트에 꽂는 전구**예요. 전구(제조사)를 빼서 다른 걸 꽂기만 하면 되죠.
@@ -128,6 +129,11 @@ public class InterfaceMain {
 먼저 제조사 쪽이에요. 아래 코드는 "이 클래스를 빈으로 만들어 주고, 이름은 `kia`로 해 줘"라고 스프링에게 표시해 두는 코드예요.
 
 ```java
+// ① "이 클래스는 빈 후보야. 빈 이름은 kia"라는 표시예요.
+//    HyundaiMaker에는 @Component("hyundai")가 붙어 있어요.
+// ② 이 표시만으로는 아무 일도 안 일어나요.
+//    누군가 이 표시를 "찾으러 와야" 해요.
+//    그게 아래 component-scan이에요.
 @Component("kia")
 public class KiaMaker implements CarMaker {
     @Override
@@ -135,19 +141,29 @@ public class KiaMaker implements CarMaker {
 }
 ```
 
-1. `@Component("kia")`: "이 클래스는 빈 후보야. 빈 이름은 `kia`"라는 표시예요. `HyundaiMaker`에는 `@Component("hyundai")`가 붙어 있어요.
-2. 이 표시만으로는 아무 일도 안 일어나요. 누군가 이 표시를 **찾으러 와야** 해요. 그게 아래 component-scan이에요.
-
 다음은 판매상이에요. 판매상도 빈이 되고, 필요한 제조사를 스프링에게 <strong>"넣어 줘(`@Autowired`)"</strong>라고 요청하는 코드예요.
 
 ```java
+// ① @Component와 같은 역할이에요.
+//    "서비스 역할"이라는 이름표만 다를 뿐이에요.
+//    같은 계열로 @Controller와 @Repository도 있어요.
+// ② 빈 이름을 따로 안 적었어요. 그러면 기본 이름은
+//    클래스명의 첫 글자를 소문자로 바꾼 orderManager가 돼요.
 @Service
 public class OrderManager {
 
+    // ③ @Autowired: "이 자리에 맞는 빈을 컨테이너에서 찾아 넣어 줘"라는 뜻이에요.
+    // ④ @Named("hyundai")(jakarta.inject 표준): 빈 이름으로 콕 집어 줘요.
+    //    아래 @Qualifier와 같은 역할이에요.
     @Autowired
     @Named("hyundai")
     private CarMaker maker;
 
+    // ⑤ @Qualifier("hyundai"): "빈 이름으로 콕 집어" 줘요.
+    //    왜 필요한지는 코드 아래 "문제 상황"을 보세요.
+    // ⑥ 교수님 코드는 비교해 보라고
+    //    필드 주입(위)과 생성자 주입(여기)을 "둘 다" 써 두셨어요.
+    //    실제로는 보통 하나만 써요.
     @Autowired
     public OrderManager(@Qualifier("hyundai") CarMaker maker) {
         this.maker = maker;
@@ -156,31 +172,29 @@ public class OrderManager {
 }
 ```
 
-1. `@Service`: `@Component`와 같은 역할이에요. "서비스 역할"이라는 이름표만 다를 뿐이에요. 같은 계열로 `@Controller`와 `@Repository`도 있어요.
-2. 빈 이름을 따로 안 적었어요. 그러면 기본 이름은 **클래스명의 첫 글자를 소문자로** 바꾼 `orderManager`가 돼요.
-3. `@Autowired`: "이 자리에 맞는 빈을 컨테이너에서 찾아 넣어 줘"라는 뜻이에요.
-4. **문제 상황:** `CarMaker` 타입의 빈이 `hyundai`와 `kia` **두 개**예요. 스프링 입장에서는 "둘 중 뭘 넣으라는 거지?"가 돼요. 그냥 두면 어떤 빈을 넣을지 정하지 못해 **에러가 나요.**
-   (정확히는 `@Autowired`는 먼저 **타입**으로 찾고, 후보가 여럿이면 필드·매개변수 **이름**과 같은 이름의 빈을 골라요. 여기서는 이름이 `maker`라서 맞는 빈이 없으니 `NoUniqueBeanDefinitionException` 에러가 나요.)
-5. `@Qualifier("hyundai")`: 그래서 **빈 이름으로 콕 집어** 줘요. 필드에 붙은 `@Named("hyundai")`(`jakarta.inject` 표준)도 같은 역할이에요.
-6. 교수님 코드는 비교해 보라고 필드 주입과 생성자 주입을 **둘 다** 써 두셨어요. 실제로는 보통 하나만 써요.
+**문제 상황:** `CarMaker` 타입의 빈이 `hyundai`와 `kia` **두 개**예요. 스프링 입장에서는 "둘 중 뭘 넣으라는 거지?"가 돼요. 그냥 두면 어떤 빈을 넣을지 정하지 못해 **에러가 나요.**
+(정확히는 `@Autowired`는 먼저 **타입**으로 찾고, 후보가 여럿이면 필드·매개변수 **이름**과 같은 이름의 빈을 골라요. 여기서는 이름이 `maker`라서 맞는 빈이 없으니 `NoUniqueBeanDefinitionException` 에러가 나요.)
+그래서 ④ `@Named`, ⑤ `@Qualifier`로 빈 이름을 콕 집어 주는 거예요.
 
 마지막으로 컨테이너를 켜고 빈을 꺼내는 코드예요. XML 설정 파일을 읽어 컨테이너를 만들고, 거기서 판매상 빈을 이름으로 꺼내 주문해요.
 
 ```xml
+<!-- ① 지정한 패키지를 훑어서 @Component 계열이 붙은 클래스를 찾아 빈으로 등록해요. -->
+<!--    창고 직원이 "입고" 스티커가 붙은 상자만 골라 진열하는 것과 같아요. -->
 <context:component-scan base-package="com.mysite.sbb.common.annotation.code" />
 ```
 
 ```java
+// ② 이 XML을 읽어 컨테이너를 켜요.
+//    이때 빈들이 만들어지고 @Autowired 자리가 채워져요.
 ApplicationContext context =
         new ClassPathXmlApplicationContext("car-config.xml");
+// ③ 기본 빈 이름 orderManager로 판매상을 꺼내요.
 OrderManager orderManager = context.getBean("orderManager", OrderManager.class);
+// ④ 이제 우리 코드 어디에도 new HyundaiMaker()가 없어요.
+//    만들고 연결하는 일을 스프링이 다 했어요.
 orderManager.order();
 ```
-
-1. `component-scan`: 지정한 **패키지를 훑어서** `@Component` 계열이 붙은 클래스를 찾아 **빈으로 등록**해요. 창고 직원이 "입고" 스티커가 붙은 상자만 골라 진열하는 것과 같아요.
-2. `new ClassPathXmlApplicationContext("car-config.xml")`: 이 XML을 읽어 **컨테이너를 켜요.** 이때 빈들이 만들어지고 `@Autowired` 자리가 채워져요.
-3. `getBean("orderManager", OrderManager.class)`: 기본 빈 이름 `orderManager`로 판매상을 꺼내요.
-4. 이제 우리 코드 어디에도 `new HyundaiMaker()`가 없어요. **만들고 연결하는 일을 스프링이 다 했어요.**
 
 ![그림 2. 컨테이너가 빈을 만들고 꺼내 주는 과정](img/02-container-scan.svg)
 
@@ -197,18 +211,19 @@ IoC는 "제어권이 넘어갔다"는 큰 개념이고, DI는 그걸 실현하�
 
 ```java
 @Controller
+// ① Lombok이 final 필드를 받는 생성자를 자동으로 만들어 줘요.
+//    생성자가 하나뿐이면 스프링은 @Autowired가 없어도 그 생성자로 주입해요.
+//    결국 이건 "생성자 주입"이에요.
 @RequiredArgsConstructor
 public class QuestionController {
+    // ② private final: 한 번 넣으면 바꿀 수 없는 필드예요.
     private final QuestionService questionService;
     private final MemberService memberService;
     ...
 }
 ```
 
-1. `private final`: 한 번 넣으면 바꿀 수 없는 필드예요.
-2. `@RequiredArgsConstructor`: Lombok이 **final 필드를 받는 생성자를 자동으로** 만들어 줘요.
-3. 생성자가 하나뿐이면 스프링은 `@Autowired`가 없어도 그 생성자로 주입해요. 결국 이건 **생성자 주입**이에요.
-4. **왜 생성자 주입을 권장할까요?** `final`을 쓸 수 있어서 실수로 바뀌지 않고, 객체가 만들어지는 순간 필요한 게 다 들어 있어서 "빈 채로 쓰다가 NullPointerException"이 날 일이 없어요.
+**왜 생성자 주입을 권장할까요?** `final`을 쓸 수 있어서 실수로 바뀌지 않고, 객체가 만들어지는 순간 필요한 게 다 들어 있어서 "빈 채로 쓰다가 NullPointerException"이 날 일이 없어요.
 
 ✋ **확인 질문:** `CarMaker` 빈이 `hyundai`와 `kia` 두 개일 때, `@Qualifier` 없이 `@Autowired private CarMaker maker;`만 쓰면 어떻게 될까요? 그리고 `OrderManager`의 기본 빈 이름은 무엇인가요?
 <details><summary>정답 보기</summary>
@@ -228,28 +243,36 @@ public class QuestionController {
 아래는 `Question` 엔티티예요. "question 테이블을 이런 열들로 만들고, 이 클래스와 짝지어 줘"라는 코드예요.
 
 ```java
+// ① "이 클래스는 테이블과 짝이야"라는 표시예요.
+//    이게 없으면 JPA가 이 클래스를 무시해요.
 @Entity
+// ② extends BaseEntity: 작성일, 수정일, 작성자 같은 공통 열은
+//    부모에게서 물려받아요 (Day 3 Auditing).
 public class Question extends BaseEntity {
 
+    // ③ 이 필드가 기본키(PK)예요.
+    //    기본키는 한 줄을 다른 줄과 구별하는 고유 번호예요.
+    //    주민등록번호 같은 거죠.
     @Id  // 기본기 설정
+    // ④ id 값을 우리가 넣지 않고 DB의 auto_increment(자동 증가)에 맡겨요.
+    //    저장할 때마다 1, 2, 3...이 자동으로 붙어요.
+    //    그래서 Question.builder()로 객체를 만들 때 id를 안 넣는 거예요.
+    //    (builder()는 바로 아래 Lombok에서 설명해요)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id; // 아이디
 
+    // ⑤ 제목 열은 최대 100글자이고, 비어 있으면 안 돼요(NOT NULL).
     @Column(length = 100, nullable = false)
     private String subject; // 질문 제목
 
+    // ⑥ 열의 DB 타입을 TEXT로 지정해요.
+    //    문자열은 기본적으로 길이 제한이 있는 VARCHAR 계열로 만들어지는데,
+    //    질문 본문은 길 수 있어서 긴 글용 TEXT로 바꾼 거예요.
     @Column(columnDefinition = "TEXT")
     private String content; // 질문 내용
     ...
 }
 ```
-
-1. `@Entity`: "이 클래스는 테이블과 짝이야"라는 표시예요. 이게 없으면 JPA가 이 클래스를 무시해요.
-2. `@Id`: 이 필드가 <strong>기본키(PK)</strong>예요. 기본키는 한 줄을 다른 줄과 구별하는 고유 번호예요. 주민등록번호 같은 거죠.
-3. `@GeneratedValue(strategy = GenerationType.IDENTITY)`: id 값을 우리가 넣지 않고 **DB의 auto_increment(자동 증가)에 맡겨요.** 저장할 때마다 1, 2, 3...이 자동으로 붙어요. 그래서 `Question.builder()`로 객체를 만들 때 id를 안 넣는 거예요 (`builder()`는 바로 아래 Lombok에서 설명해요).
-4. `@Column(length = 100, nullable = false)`: 제목 열은 **최대 100글자**이고 **비어 있으면 안 돼요(NOT NULL)**.
-5. `@Column(columnDefinition = "TEXT")`: 열의 DB 타입을 **TEXT**로 지정해요. 문자열은 기본적으로 길이 제한이 있는 VARCHAR 계열로 만들어지는데, 질문 본문은 길 수 있어서 긴 글용 TEXT로 바꾼 거예요.
-6. `extends BaseEntity`: 작성일, 수정일, 작성자 같은 공통 열은 부모에게서 물려받아요 (Day 3 Auditing).
 
 **왜 이렇게 할까요?** SQL로 `CREATE TABLE`이나 `INSERT`를 직접 쓰지 않아도 돼요. 자바 객체만 다루면 JPA가 SQL을 만들어 주니까요.
 `Member`의 `@Enumerated(EnumType.STRING)`도 같은 맥락이에요. enum을 순서 번호가 아니라 `"CSE"` 같은 **이름 문자열**로 저장하라는 뜻이에요 (Day 2).
@@ -286,36 +309,50 @@ FK는 **"나는 저 테이블의 몇 번 줄과 연결돼 있어"라고 적어 �
 
 ```java
 public class Answer extends BaseEntity {
+    // ① 답변(Many) 여러 개가 질문(One) 하나에 연결돼요.
+    // ② 이 필드 때문에 answer 테이블에 question_id FK 열이 생겨요.
+    // ③ FK를 실제로 가지고 관리하는 쪽을 "연관관계의 주인"이라고 해요.
+    //    여기서는 Answer가 주인이에요.
     @ManyToOne(fetch = FetchType.LAZY)
     private Question question;
     ...
 }
 ```
 
-1. `@ManyToOne`: 답변(Many) 여러 개가 질문(One) 하나에 연결돼요.
-2. 이 필드 때문에 answer 테이블에 **`question_id` FK 열**이 생겨요.
-3. FK를 실제로 가지고 관리하는 쪽을 **연관관계의 주인**이라고 해요. 여기서는 **`Answer`가 주인**이에요.
-
 다음은 질문 쪽이에요. "이 질문에 달린 답변 목록도 자바에서 꺼내 보고 싶다"를 표현해요.
 
 ```java
 @ToString(exclude = "answerList")
 public class Question extends BaseEntity {
+    // ① @OneToMany: 질문 하나(One)에 답변 여러 개(Many)예요.
+    // ② mappedBy = "question": "FK는 내가 아니라
+    //    Answer 클래스의 question 필드가 관리해"라는 뜻이에요.
+    //    즉 이쪽은 주인이 아니고, 조회용 거울이에요.
+    //    이걸 안 쓰면 JPA는 두 쪽을 별개의 관계로 보고
+    //    쓸데없는 연결 테이블까지 만들려고 해요.
+    // ③ cascade = CascadeType.ALL: cascade(영속성 전이)는
+    //    부모에게 한 일을 자식에게도 똑같이 해 주는 거예요. 도미노처럼요.
+    //    ALL에는 저장(PERSIST)과 삭제(REMOVE) 등이 모두 들어 있어서,
+    //    질문을 삭제하면 달린 답변도 함께 삭제돼요.
+    // ④ orphanRemoval = true: 부모와 연결이 끊긴 자식,
+    //    즉 고아 객체를 자동으로 삭제해요.
+    //    예: question.getAnswerList().remove(answer)처럼
+    //    목록에서 빼기만 해도 그 답변이 DB에서 지워져요.
+    //    (cascade는 "부모를 지울 때", orphanRemoval은 "목록에서 뺄 때"로 구분하세요)
+    //    둘 다 없다면 답변이 FK로 질문을 붙잡고 있어서
+    //    질문 삭제가 DB 제약(FK) 에러로 막혀요.
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "question",  cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Answer> answerList;
 
+    // ⑤ @JoinColumn: 작성자 FK 열의 이름을 member_id로 정하고,
+    //    비어 있으면 안 된다(nullable = false)고 지정해요.
+    //    Answer.question처럼 @JoinColumn을 안 쓰면
+    //    이름이 기본 규칙(필드명_id → question_id)으로 정해져요.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="member_id",  nullable = false)
     private Member author;
 }
 ```
-
-1. `@OneToMany`: 질문 하나(One)에 답변 여러 개(Many)예요.
-2. `mappedBy = "question"`: "FK는 내가 아니라 **`Answer` 클래스의 `question` 필드**가 관리해"라는 뜻이에요. 즉 **이쪽은 주인이 아니고**, 조회용 거울이에요. 이걸 안 쓰면 JPA는 두 쪽을 별개의 관계로 보고 쓸데없는 연결 테이블까지 만들려고 해요.
-3. `cascade = CascadeType.ALL`: <strong>cascade(영속성 전이)</strong>는 부모에게 한 일을 자식에게도 똑같이 해 주는 거예요. 도미노처럼요. ALL에는 저장(PERSIST)과 삭제(REMOVE) 등이 모두 들어 있어서, **질문을 삭제하면 달린 답변도 함께 삭제**돼요.
-4. `orphanRemoval = true`: 부모와 연결이 끊긴 자식, 즉 **고아 객체를 자동으로 삭제**해요. 예를 들어 `question.getAnswerList().remove(answer)`처럼 **목록에서 빼기만 해도** 그 답변이 DB에서 지워져요. (cascade는 "부모를 지울 때", orphanRemoval은 "목록에서 뺄 때"라고 구분하세요.)
-   둘 다 없다면 답변이 FK로 질문을 붙잡고 있어서 질문 삭제가 DB 제약(FK) 에러로 막혀요.
-5. `@JoinColumn(name="member_id", nullable = false)`: 작성자 FK 열의 이름을 `member_id`로 정하고, 비어 있으면 안 된다고 지정해요. `Answer.question`처럼 `@JoinColumn`을 안 쓰면 이름이 기본 규칙(필드명_id → `question_id`)으로 정해져요.
 
 ![그림 4. cascade + orphanRemoval로 질문 삭제하기](img/04-cascade-delete.svg)
 
@@ -354,22 +391,29 @@ Lombok의 `@ToString`은 모든 필드를 문자열로 이어 붙여요.
 아래 코드는 "Question 엔티티를 다루고, 기본키 타입은 Long인 창구를 만들어 줘. 그리고 이런 조회 기능도 추가해 줘"라는 뜻이에요.
 
 ```java
+// ① JpaRepository<다룰 엔티티, 그 엔티티 @Id의 타입>이에요.
+//    이걸 상속하기만 해도 save, findAll, findById, count,
+//    delete, deleteById가 공짜로 생겨요.
 public interface QuestionRepository extends JpaRepository<Question, Long> {
+    // ② 이렇게 메서드 이름 규칙으로 쿼리를 만드는 것을 "쿼리 메서드"라고 해요.
+    //    JPA가 이름을 읽고 where subject = ?를 만들어요.
     Question findBySubject(String subject);
 
+    // ③ And로 조건을 이어서 where subject = ? and content = ?가 돼요.
+    //    SQL을 한 줄도 안 썼는데 말이에요.
     Optional<Question> findBySubjectAndContent(String subject, String content);
 
+    // ④ like 검색이에요.
+    //    주의: %를 "호출하는 쪽이 직접" 붙여야 해요.
+    //    "SBB"가 들어간 제목을 찾으려면 findBySubjectLike("%SBB%")로 불러요.
+    //    "SBB"만 넘기면 제목이 정확히 "SBB"인 것만 찾아요.
+    //    (findBySubjectContaining처럼 Containing을 쓰면 %가 자동으로 붙어요)
     List<Question> findBySubjectLike(String subject);
 
+    // ⑤ Day 1에서 본 페이징이에요.
     Page<Question> findAll(Pageable pageable);
 }
 ```
-
-1. `JpaRepository<Question, Long>`: `<다룰 엔티티, 그 엔티티 @Id의 타입>`이에요. 이걸 상속하기만 해도 `save`, `findAll`, `findById`, `count`, `delete`, `deleteById`가 공짜로 생겨요.
-2. `findBySubject`: 이렇게 **메서드 이름 규칙으로 쿼리를 만드는 것**을 **쿼리 메서드**라고 해요. JPA가 이름을 읽고 `where subject = ?`를 만들어요.
-3. `findBySubjectAndContent`: `And`로 조건을 이어서 `where subject = ? and content = ?`가 돼요. SQL을 한 줄도 안 썼는데 말이에요.
-4. `findBySubjectLike`: `like` 검색이에요. **주의할 점**은 `%`를 **호출하는 쪽이 직접 붙여야** 한다는 거예요. "SBB"가 들어간 제목을 찾으려면 `findBySubjectLike("%SBB%")`로 불러요. `"SBB"`만 넘기면 제목이 정확히 "SBB"인 것만 찾아요. (`findBySubjectContaining`처럼 `Containing`을 쓰면 `%`가 자동으로 붙어요.)
-5. `findAll(Pageable)`: Day 1에서 본 페이징이에요.
 
 **`Optional`은 왜 쓸까요?**
 `findById(1L)`의 반환 타입은 `Question`이 아니라 <strong>`Optional<Question>`</strong>이에요.
@@ -380,12 +424,11 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
 아래는 서비스에서 실제로 상자를 여는 코드예요. 값이 있으면 꺼내고, 없으면 예외를 던져요.
 
 ```java
+// ① findById(id): Optional<Question> 상자를 받아요.
+// ② .orElseThrow(...): 값이 있으면 꺼내 주고, 없으면 괄호 안의 예외를 던져요.
 Question question = questionRepository.findById(id)
         .orElseThrow(() -> new EntityNotFoundException("해당 엔티티 없음!"));
 ```
-
-1. `findById(id)`: `Optional<Question>` 상자를 받아요.
-2. `.orElseThrow(...)`: 값이 있으면 꺼내 주고, 없으면 괄호 안의 예외를 던져요.
 
 ✋ **확인 질문:** 제목에 "스프링"이 **포함된** 질문을 `findBySubjectLike`로 찾으려면 인자를 어떻게 넘기나요? `findById`의 반환 타입은 무엇인가요?
 <details><summary>정답 보기</summary>
@@ -403,26 +446,27 @@ Question question = questionRepository.findById(id)
 아래 코드는 스프링을 통째로 띄운 뒤 Repository 빈을 받아서, 제목으로 조회한 결과가 1번 질문인지 확인하는 테스트예요.
 
 ```java
+// ① 테스트를 실행할 때 스프링 컨테이너 전체를 실제로 띄워요.
+//    그래서 빈을 받아 쓸 수 있어요.
 @SpringBootTest
 class QuestionRepositoryTest {
 
+    // ② 컨테이너에 있는 Repository 빈을 주입받아요.
+    //    1장에서 배운 DI가 테스트에서도 그대로 쓰여요.
     @Autowired
     private QuestionRepository questionRepository;
 
+    // ③ "이 메서드는 테스트야"라는 표시예요. JUnit이 실행해요.
     @Test
     void testFindBySubject() {
         Question question = questionRepository.findBySubject("SBB가 뭔가요?");
+        // ④ null이 아니어야 통과해요.
         assertNotNull(question);
+        // ⑤ assertEquals(기대값, 실제값) 순서예요. 다르면 테스트가 실패해요.
         assertEquals(1, question.getId());
     }
 }
 ```
-
-1. `@SpringBootTest`: 테스트를 실행할 때 **스프링 컨테이너 전체를 실제로 띄워요.** 그래서 빈을 받아 쓸 수 있어요.
-2. `@Autowired private QuestionRepository ...`: 컨테이너에 있는 Repository 빈을 주입받아요. 1장에서 배운 DI가 테스트에서도 그대로 쓰여요.
-3. `@Test`: "이 메서드는 테스트야"라는 표시예요. JUnit이 실행해요.
-4. `assertNotNull(question)`: null이 아니어야 통과해요.
-5. `assertEquals(1, question.getId())`: **`assertEquals(기대값, 실제값)`** 순서예요. 다르면 테스트가 실패해요.
 
 **알아 둘 점:** 이 프로젝트는 `application.yml`의 MySQL 설정을 그대로 쓰기 때문에, 테스트가 **실제 DB 데이터**를 건드려요.
 그래서 `testFindAll`이 "3개"를 기대하는 것처럼, DB 상태가 바뀌면 테스트 결과도 바뀌어요.
@@ -444,26 +488,33 @@ class QuestionRepositoryTest {
 
 ```yaml
 jpa:
+  # ① 화면(Thymeleaf)을 다 그릴 때까지 DB 연결 상태(영속성 컨텍스트)를 유지해요.
+  #    그래서 템플릿에서 question.answerList나 question.author.username처럼
+  #    LAZY 객체를 꺼내도 조회가 돼요.
+  #    이게 꺼져 있으면 화면에서 LAZY 객체를 꺼낼 때
+  #    이미 연결이 닫혀 에러가 날 수 있어요.
   open-in-view: true      # JPA 영속성 컨텍스트를 뷰까지 유지할지 여부
   hibernate:
+    # ② update: 앱이 시작할 때 엔티티와 테이블을 비교해서 바뀐 부분을 반영해요.
+    #    새 필드가 생기면 열을 추가하고, 기존 데이터는 그대로 둬요.
+    #    다른 값들도 객관식 보기로 자주 나와요.
+    #    - create: 시작할 때마다 테이블을 지우고 새로 만들어요. 데이터가 날아가요.
+    #    - create-drop: create와 같고, 끝날 때 테이블도 지워요.
+    #    - validate: 고치지는 않고, 엔티티와 테이블이 다르면 에러만 내요.
+    #    - none: 아무것도 안 해요.
     ddl-auto: update      # create, update, ...
     naming:
+      # ③ 자바의 카멜 표기를 DB의 밑줄 표기로 바꿔요.
+      #    예: createdBy 필드는 created_by 열이 돼요.
       physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+  # ④ 실행되는 SQL을 콘솔에 출력해요.
+  #    Day 1에서 페이징 SQL 2개를 눈으로 본 것도 이 설정 덕분이에요.
   show-sql: true          # SQL 출력 여부
   properties:
     hibernate:
+      # ⑤ 그 SQL을 줄바꿈해서 보기 좋게 출력해요.
       format_sql: true    # SQL 포맷팅 여부
 ```
-
-1. `ddl-auto: update`: 앱이 시작할 때 **엔티티와 테이블을 비교해서 바뀐 부분을 반영**해요. 새 필드가 생기면 열을 추가하고, **기존 데이터는 그대로** 둬요. 다른 값들도 객관식 보기로 자주 나와요.
-   - `create`: 시작할 때마다 테이블을 **지우고 새로** 만들어요. 데이터가 날아가요.
-   - `create-drop`: create와 같고, 끝날 때 테이블도 지워요.
-   - `validate`: 고치지는 않고, 엔티티와 테이블이 **다르면 에러만** 내요.
-   - `none`: 아무것도 안 해요.
-2. `naming.physical-strategy: CamelCaseToUnderscoresNamingStrategy`: 자바의 카멜 표기를 DB의 밑줄 표기로 바꿔요. 예를 들어 `createdBy` 필드는 `created_by` 열이 돼요.
-3. `show-sql: true`: 실행되는 SQL을 **콘솔에 출력**해요. Day 1에서 페이징 SQL 2개를 눈으로 본 것도 이 설정 덕분이에요.
-4. `format_sql: true`: 그 SQL을 줄바꿈해서 **보기 좋게** 출력해요.
-5. `open-in-view: true`: 화면(Thymeleaf)을 다 그릴 때까지 DB 연결 상태(영속성 컨텍스트)를 유지해요. 그래서 템플릿에서 `question.answerList`나 `question.author.username`처럼 **LAZY 객체를 꺼내도** 조회가 돼요. 이게 꺼져 있으면 화면에서 LAZY 객체를 꺼낼 때 이미 연결이 닫혀 에러가 날 수 있어요.
 
 그 밖에 `thymeleaf.cache: false`와 `devtools`는 템플릿을 고치면 서버를 재시작하지 않아도 바로 반영되게 해 주는 개발 편의 설정이에요.
 
@@ -486,6 +537,8 @@ jpa:
 
 ```java
 @Controller
+// ① 이 컨트롤러의 모든 주소 앞에 /question이 붙어요.
+//    그래서 @GetMapping("/list")는 실제로 /question/list예요.
 @RequestMapping("/question")
 public class QuestionController {
     @GetMapping("/list")
@@ -493,30 +546,35 @@ public class QuestionController {
                        @RequestParam(value = "page", defaultValue="0") int page) {
         Page<Question> paging = questionService.getList(page);
         model.addAttribute("paging", paging);
+        // ② 이 문자열은 글자 그대로 응답되는 게 아니라 "화면(뷰) 이름"이에요.
+        //    Thymeleaf가 templates/ + question/list + .html,
+        //    즉 templates/question/list.html을 찾아 HTML로 그려서 보내요.
+        //    (static/ 폴더는 CSS·JS처럼 Thymeleaf를 거치지 않고
+        //    그대로 보내는 파일을 두는 곳이라 뷰 이름과는 상관없어요)
         return "question/list";
     }
 }
 ```
 
-1. `@RequestMapping("/question")`: 이 컨트롤러의 모든 주소 앞에 `/question`이 붙어요. 그래서 `@GetMapping("/list")`는 실제로 `/question/list`예요.
-2. `return "question/list"`: 이 문자열은 **글자 그대로 응답되는 게 아니라 화면(뷰) 이름**이에요. Thymeleaf가 `templates/` + `question/list` + `.html`, 즉 <strong>`templates/question/list.html`</strong>을 찾아 HTML로 그려서 보내요. (`static/` 폴더는 CSS·JS처럼 Thymeleaf를 거치지 않고 **그대로** 보내는 파일을 두는 곳이라 뷰 이름과는 상관없어요.)
-
 반대로 아래 코드는 화면 없이 **데이터(객체)를 그대로** 돌려줘요.
 
 ```java
+// ① @RestController는 @Controller + @ResponseBody예요.
 @RestController
 public class DataController {
     @GetMapping("/data")
     public Point data() {
         Point p = new Point(10, 20);
+        // ② @ResponseBody가 붙으면 반환값을 화면 이름으로 해석하지 않아요.
+        //    객체를 JSON으로 바꿔서 응답 본문에 그대로 담아요.
+        //    JSON은 {"x":10.0,"y":20.0}처럼 데이터를 주고받는 텍스트 형식이에요.
+        //    (Point의 getX()가 double을 돌려줘서 10.0으로 찍혀요)
+        // ③ 그래서 /data에 접속하면 HTML 화면이 아니라 데이터 글자가 보여요.
+        //    앱이나 프런트엔드에 데이터만 줄 때(REST API) 써요.
         return p;
     }
 }
 ```
-
-1. `@RestController`는 <strong>`@Controller` + `@ResponseBody`</strong>예요.
-2. `@ResponseBody`가 붙으면 반환값을 화면 이름으로 해석하지 않아요. **객체를 JSON으로 바꿔서 응답 본문에 그대로** 담아요. JSON은 `{"x":10.0,"y":20.0}`처럼 데이터를 주고받는 텍스트 형식이에요. (`Point`의 `getX()`가 double을 돌려줘서 `10.0`으로 찍혀요.)
-3. 그래서 `/data`에 접속하면 HTML 화면이 아니라 데이터 글자가 보여요. 앱이나 프런트엔드에 데이터만 줄 때(REST API) 써요.
 
 비유하자면 `@Controller`는 **요리를 접시에 예쁘게 담아 내는 식당**이고, `@RestController`는 **재료만 포장해 주는 가게**예요.
 
@@ -529,12 +587,14 @@ public class DataController {
 public String createQeustion(@Valid QuestionDto questionDto, BindingResult bindingResult, Principal principal){
     ...
     questionService.createQuestion(questionDto, author);
+    // ① "redirect:"로 시작하면 뷰 이름이 아니에요.
+    //    스프링은 브라우저에게 "/question/list로 새로 GET 요청을 보내"라는
+    //    응답(302 리다이렉트)을 보내요.
+    // ② 브라우저는 그 말을 듣고 스스로 /question/list를 다시 요청해요.
+    //    그래서 주소창도 /question/list로 바뀌어요.
     return "redirect:/question/list";
 }
 ```
-
-1. `"redirect:"`로 시작하면 뷰 이름이 아니에요. 스프링은 브라우저에게 <strong>"`/question/list`로 새로 GET 요청을 보내"</strong>라는 응답(**302 리다이렉트**)을 보내요.
-2. 브라우저는 그 말을 듣고 스스로 `/question/list`를 다시 요청해요. 그래서 **주소창도 `/question/list`로 바뀌어요.**
 
 **리다이렉트**는 비유하자면 창구 직원이 "그 업무는 3번 창구로 가세요"라고 **안내만 하고, 내가 직접 3번 창구로 다시 가는 것**이에요.
 
@@ -556,17 +616,17 @@ public String createQeustion(@Valid QuestionDto questionDto, BindingResult bindi
 아래는 상세 화면 코드예요. 경로의 `{id}` 자리에 들어온 값을 꺼내 쓰는 코드예요.
 
 ```java
+// ① {id}는 빈칸이에요. /question/3이면 3이 들어가요.
 @GetMapping("/{id}")
+// ② @PathVariable("id") Long id: 그 "경로의 빈칸 값"을 꺼내요.
+//    반면 7-1의 @RequestParam(value = "page", defaultValue="0")는
+//    쿼리스트링 ?page=2의 값을 꺼내요.
 public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model model) {
     Question question = questionService.getQuestion(id);
     model.addAttribute("question", question);
     return "question/detail";
 }
 ```
-
-1. `@GetMapping("/{id}")`: `{id}`는 빈칸이에요. `/question/3`이면 `3`이 들어가요.
-2. `@PathVariable("id") Long id`: 그 **경로의 빈칸 값**을 꺼내요.
-3. 반면 7-1의 `@RequestParam(value = "page", defaultValue="0")`는 **쿼리스트링 `?page=2`의 값**을 꺼내요.
 
 정리하면, 경로 안의 값은 `@PathVariable`, `?` 뒤의 값은 `@RequestParam`이에요.
 
@@ -589,47 +649,52 @@ public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model mod
 먼저 액자 틀인 `layouts/layout.html`이에요. 공통 부분을 두고, 페이지마다 다른 내용이 들어갈 **빈자리에 이름표**를 붙여 둔 코드예요.
 
 ```html
+<!-- ① th:replace: fragments/header.html 파일 안에서 -->
+<!--    th:fragment="header"로 이름 붙인 부분을 가져와 -->
+<!--    이 <header> 태그를 통째로 교체해요. -->
+<!--    ~{파일경로::조각이름} 형식이에요. -->
 <header th:replace="~{fragments/header::header}"></header>
 
+<!-- ② layout:fragment="content": "content라는 이름의 빈자리"예요. -->
+<!--    각 페이지의 본문이 여기 들어와요. -->
 <main class="flex-grow-1" layout:fragment="content">
     <!-- 각 화면 뷰 템플릿의 본문이 이 자리에 삽입됩니다. -->
 </main>
 
 <footer th:replace="~{fragments/footer::footer}"></footer>
 
+<!-- ③ 페이지마다 다른 자바스크립트가 들어올 빈자리예요. -->
 <th:block layout:fragment="script"></th:block>
 ```
-
-1. `layout:fragment="content"`: <strong>"content라는 이름의 빈자리"</strong>예요. 각 페이지의 본문이 여기 들어와요.
-2. `layout:fragment="script"`: 페이지마다 다른 자바스크립트가 들어올 빈자리예요.
-3. `th:replace="~{fragments/header::header}"`: **`fragments/header.html` 파일 안에서 `th:fragment="header"`로 이름 붙인 부분**을 가져와 이 `<header>` 태그를 **통째로 교체**해요. `~{파일경로::조각이름}` 형식이에요.
 
 그 헤더 조각은 이렇게 이름표가 붙어 있어요.
 
 ```html
+<!-- ① "이 부분을 header라는 이름의 조각으로 쓸 수 있게 해 줘"라는 표시예요. -->
+<!--    정의는 th:fragment로, 가져다 쓰기는 th:replace로 해요. -->
 <div th:fragment="header">
     <nav class="navbar ...">...</nav>
 </div>
 ```
 
-1. `th:fragment="header"`: "이 부분을 `header`라는 이름의 조각으로 쓸 수 있게 해 줘"라는 표시예요. 정의는 `th:fragment`로, 가져다 쓰기는 `th:replace`로 해요.
-
 이제 그림 쪽인 `question/list.html`이에요. "나는 layout 틀을 쓸 거고, 내 본문은 content 자리에 넣어 줘"라는 코드예요.
 
 ```html
+<!-- ① layout:decorate="~{layouts/layout}": -->
+<!--    "layouts/layout.html을 틀로 써서 나를 꾸며 줘"라는 뜻이에요. -->
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/layout}">
 
+<!-- ② layout:fragment="content": 이 div가 틀의 content 빈자리에 끼워질 내용이에요. -->
+<!--    이름이 틀과 같아야 맞물려요. -->
+<!-- ③ 결과적으로 브라우저에는 -->
+<!--    "공통 헤더 + 질문 리스트 본문 + 공통 푸터"가 합쳐진 한 페이지가 가요. -->
 <div layout:fragment="content" class="container my-3">
     <h2 class="mb-4">질문 리스트</h2>
     ...
 </div>
 ```
-
-1. `layout:decorate="~{layouts/layout}"`: <strong>"`layouts/layout.html`을 틀로 써서 나를 꾸며 줘"</strong>라는 뜻이에요.
-2. `layout:fragment="content"`: 이 `<div>`가 틀의 **content 빈자리에 끼워질** 내용이에요. 이름이 틀과 같아야 맞물려요.
-3. 결과적으로 브라우저에는 "공통 헤더 + 질문 리스트 본문 + 공통 푸터"가 합쳐진 한 페이지가 가요.
 
 ![그림 7. Thymeleaf 레이아웃 조립](img/07-thymeleaf-layout.svg)
 
@@ -641,18 +706,23 @@ public String detail(@PathVariable("id") Long id, AnswerDto answerDto, Model mod
 아래 코드는 <strong>"이 폼은 memberDto 객체를 위한 거고, 이 입력칸은 그 객체의 username 필드야"</strong>라고 연결하는 코드예요.
 
 ```html
+<!-- ① th:object="${memberDto}": 이 폼이 다룰 객체를 정해요. -->
+<!--    그래서 GET 컨트롤러가 signup(MemberDto memberDto)처럼 매개변수로 받아 둬요. -->
+<!--    받기만 해도 스프링이 모델에 memberDto라는 이름으로 자동으로 담아 줘요. -->
+<!--    (클래스명 첫 글자 소문자, 빈 이름 규칙과 같아요) -->
 <form th:action="@{/member/signup}" th:object="${memberDto}" method="post">
+    <!-- ② th:field="*{username}": *{...}는 "위에서 정한 객체(memberDto)의 필드"를 가리켜요. -->
+    <!--    th:field는 input에 id="username", name="username", -->
+    <!--    value="(현재 값)"을 자동으로 만들어요. -->
+    <!--    - name이 DTO 필드명과 같아야 제출할 때 값이 DTO에 들어가요. -->
+    <!--    - value가 채워져서, 검증에 실패해 다시 돌아와도 입력한 값이 남아 있어요. -->
     <input type="text" th:field="*{username}" id="username" class="form-control">
+    <!-- ③ #fields.hasErrors('username'): username에 검증 에러가 있으면 true예요. -->
+    <!-- ④ th:errors="*{username}": 그 에러 메시지를 출력해요. -->
+    <!--    (예: "사용자ID는 3~30자로 입력하세요.") -->
     <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="fieldError"></p>
 </form>
 ```
-
-1. `th:object="${memberDto}"`: 이 폼이 다룰 객체를 정해요. 그래서 GET 컨트롤러가 `signup(MemberDto memberDto)`처럼 매개변수로 받아 둬요. 이렇게 받기만 해도 스프링이 모델에 `memberDto`라는 이름으로 **자동으로** 담아 줘요 (클래스명 첫 글자 소문자, 빈 이름 규칙과 같아요).
-2. `th:field="*{username}"`: `*{...}`는 <strong>"위에서 정한 객체(memberDto)의 필드"</strong>를 가리켜요. `th:field`는 input에 `id="username"`, `name="username"`, `value="(현재 값)"`을 **자동으로** 만들어요.
-   - `name`이 DTO 필드명과 같아야 제출할 때 값이 DTO에 들어가요.
-   - `value`가 채워져서, 검증에 실패해 다시 돌아와도 **입력한 값이 남아 있어요.**
-3. `#fields.hasErrors('username')`: username에 검증 에러가 있으면 true예요.
-4. `th:errors="*{username}"`: 그 에러 메시지(예: "사용자ID는 3~30자로 입력하세요.")를 출력해요.
 
 **왜 `th:field`를 쓸까요?** `name`이나 `value`를 손으로 쓰면 오타 하나에 값이 DTO로 안 들어가고, 에러로 돌아왔을 때 입력값도 사라져요. `th:field`는 이걸 자동으로 맞춰 줘요.
 

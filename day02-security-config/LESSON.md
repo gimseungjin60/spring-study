@@ -152,19 +152,20 @@ public class SecurityConfig {
 
 ```java
 http.authorizeHttpRequests((authorize) -> authorize
+        // ① /css/나 /js/로 시작하는 모든 주소예요.
+        //    **는 "그 아래 하위 경로 전부"라는 뜻이에요. (예: /css/bootstrap.min.css)
+        //    .permitAll() = 누구나(로그인 안 해도) 접근할 수 있어요.
         .requestMatchers("/css/**", "/js/**").permitAll()
+        // ② 메인 화면이에요.
         .requestMatchers("/").permitAll()
+        // ③ 질문 목록(/question/list), 상세(/question/5) 등 질문 관련 주소 전부예요.
         .requestMatchers("/question/**").permitAll()
+        // ④ 로그인 화면, 회원가입 화면 등이에요.
+        //    회원가입은 당연히 로그인 "전에" 해야 하니까 열어 둬야 해요.
         .requestMatchers("/member/**").permitAll()
+        // ⑤ 위에서 걸리지 않은 나머지 모든 주소는 로그인한 사람만 들어올 수 있어요.
         .anyRequest().authenticated());
 ```
-
-1. `requestMatchers("/css/**", "/js/**")`: `/css/`나 `/js/`로 시작하는 모든 주소예요. `**`는 "그 아래 하위 경로 전부"라는 뜻이에요. 예를 들어 `/css/bootstrap.min.css`가 해당돼요.
-2. `.permitAll()`: **누구나**(로그인 안 해도) 접근할 수 있어요.
-3. `requestMatchers("/")`: 메인 화면이에요.
-4. `requestMatchers("/question/**")`: 질문 목록(`/question/list`), 상세(`/question/5`) 등 질문 관련 주소 전부예요.
-5. `requestMatchers("/member/**")`: 로그인 화면, 회원가입 화면 등이에요. 회원가입은 당연히 로그인 **전에** 해야 하니까 열어 둬야 해요.
-6. `.anyRequest().authenticated()`: **위에서 걸리지 않은 나머지 모든 주소**는 로그인한 사람만 들어올 수 있어요.
 
 ### 규칙은 위에서부터, 처음 맞는 것 하나만
 시큐리티는 이 목록을 **위에서부터 차례로** 보다가, 요청 주소와 **처음으로 맞는 규칙 하나**를 적용하고 검사를 끝내요.
@@ -195,40 +196,41 @@ http.authorizeHttpRequests((authorize) -> authorize
 
 ```java
 http.formLogin(form -> form
+        // ① 로그인 "화면"의 주소예요.
+        //    로그인이 필요한 곳에 들어가려던 사람은 이 주소로 보내져요.
         .loginPage("/member/login")
+        // ② 로그인에 성공하면 갈 곳이에요. (아래 함정 ③에서 자세히 봐요)
         .defaultSuccessUrl("/")
+        // ③ 아이디나 비밀번호가 틀리면 이 주소로 보내요.
         .failureUrl("/member/login/error")
+        // ④ 로그인 폼에서 아이디가 담긴 입력칸의 name이 username이라는 뜻이에요.
         .usernameParameter("username")
+        // ⑤ 비밀번호 입력칸의 name이 password라는 뜻이에요.
         .passwordParameter("password")
+        // ⑥ 로그인 관련 주소는 누구나 접근할 수 있게 해요.
+        //    (로그인 화면을 잠가 버리면 아무도 로그인을 못 하겠죠)
         .permitAll()
 );
 ```
-
-1. `.loginPage("/member/login")`: 로그인 **화면**의 주소예요. 로그인이 필요한 곳에 들어가려던 사람은 이 주소로 보내져요.
-2. `.defaultSuccessUrl("/")`: 로그인에 성공하면 갈 곳이에요. (아래에서 자세히 볼 함정이 있어요.)
-3. `.failureUrl("/member/login/error")`: 아이디나 비밀번호가 틀리면 이 주소로 보내요.
-4. `.usernameParameter("username")`: 로그인 폼에서 <strong>아이디가 담긴 입력칸의 `name`</strong>이 `username`이라는 뜻이에요.
-5. `.passwordParameter("password")`: 비밀번호 입력칸의 `name`이 `password`라는 뜻이에요.
-6. `.permitAll()`: 로그인 관련 주소는 누구나 접근할 수 있게 해요. (로그인 화면을 잠가 버리면 아무도 로그인을 못 하겠죠.)
 
 ### 함정 ①: POST 로그인을 처리하는 컨트롤러는 없어요
 `MemberController`를 열어 보면 로그인 관련 메서드는 이것뿐이에요.
 
 ```java
+// ① GET /member/login: 로그인 "화면을 보여 주기만" 해요.
 @GetMapping("/login")
 public String login() {
     return "member/login";
 }
 
+// ② GET /member/login/error: 실패했을 때
+//    에러 메시지를 모델에 담아 같은 화면을 다시 보여 줘요.
 @GetMapping("/login/error")
 public String loginError(Model model) {
     model.addAttribute("loginErrorMsg", "아이디 또는 비밀번호를 확인해주세요.");
     return "member/login";
 }
 ```
-
-1. `GET /member/login`: 로그인 **화면을 보여 주기만** 해요.
-2. `GET /member/login/error`: 실패했을 때 에러 메시지를 모델에 담아 같은 화면을 다시 보여 줘요.
 
 **`@PostMapping("/login")`은 어디에도 없어요.** 그럼 로그인 버튼을 눌러 보내는 `POST /member/login`은 누가 처리할까요?
 `loginPage("/member/login")`만 지정하면, 시큐리티는 <strong>"로그인 처리 주소도 같은 주소(POST)로 쓰겠다"</strong>고 정해요. 그리고 그 POST 요청을 **시큐리티 필터가 중간에 가로채서** 직접 아이디·비밀번호를 검사해요.
@@ -239,29 +241,31 @@ public String loginError(Model model) {
 이 코드가 하는 일: 로그인 화면에서 아이디·비밀번호를 받아 `POST /member/login`으로 보내요.
 
 ```html
+<!-- ① 폼을 POST /member/login으로 보내요. 이 요청을 시큐리티 필터가 받아요. -->
 <form th:action="@{/member/login}"  method="post">
     <div class="mb-3">
         <label for="username" class="form-label">사용자ID</label>
+        <!-- ② 브라우저는 폼을 보낼 때 username=입력값처럼 name을 이름표로 붙여 보내요.
+             시큐리티는 usernameParameter("username")에 적힌 이름표로 값을 꺼내요.
+             그래서 둘이 같아야 해요!
+             name을 userId로 바꾸면 시큐리티가 아이디를 찾지 못해 로그인에 실패해요. -->
         <input type="text" name="username" id="username" class="form-control">
     </div>
     <div class="mb-3">
         <label for="password" class="form-label">비밀번호</label>
+        <!-- ③ 비밀번호도 마찬가지예요. passwordParameter("password")와 같아야 해요. -->
         <input type="password" name="password" id="password" class="form-control">
     </div>
     <div class="mb-3">
+        <!-- ④ 실패해서 /member/login/error로 왔을 때만 에러 메시지를 보여 줘요. -->
         <p th:if="${loginErrorMsg}" class="error" th:text="${loginErrorMsg}"></p>
         <button class="btn btn-primary">로그인</button>
         <button type="button" class="btn btn-primary" onClick="location.href='/member/signup'">회원가입</button>
+        <!-- ⑤ hidden _csrf: 5장에서 설명해요. -->
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
     </div>
 </form>
 ```
-
-1. `th:action="@{/member/login}" method="post"`: 폼을 `POST /member/login`으로 보내요. 이 요청을 시큐리티 필터가 받아요.
-2. `name="username"`: 브라우저는 폼을 보낼 때 `username=입력값`처럼 **name을 이름표로** 붙여 보내요. 시큐리티는 `usernameParameter("username")`에 적힌 이름표로 값을 꺼내요. 그래서 **둘이 같아야 해요.** name을 `userId`로 바꾸면 시큐리티는 아이디를 찾지 못해 로그인에 실패해요.
-3. `name="password"`: 비밀번호도 마찬가지예요.
-4. `th:if="${loginErrorMsg}"`: 실패해서 `/member/login/error`로 왔을 때만 에러 메시지를 보여 줘요.
-5. hidden `_csrf`: 5장에서 설명해요.
 
 ### 함정 ③: `defaultSuccessUrl("/")`이 항상 `/`로 가지는 않아요
 상황을 하나 들어 볼게요. 로그인 안 한 사람이 질문 등록(`GET /question/create`)을 누르면 로그인 페이지로 튕겨요. (어? `/question/**`는 `permitAll()`인데요? 맞아요. URL 규칙에서는 통과하지만, 교수님 코드는 이 컨트롤러 메서드에 `@PreAuthorize("isAuthenticated()")`를 따로 붙여 두어서 결국 로그인 페이지로 보내져요. Day 3에서 자세히 봐요.) 이때 시큐리티는 **"이 사람이 원래 가려던 곳은 /question/create였지"를 기억해 둬요.**
@@ -306,12 +310,11 @@ public String loginError(Model model) {
 이 코드가 하는 일: 폼 안에 CSRF 토큰을 hidden 입력칸으로 넣어 POST할 때 함께 보내요. (`login.html`과 `signup.html`에 있어요.)
 
 ```html
+<!-- ① type="hidden": 화면에는 보이지 않는 입력칸이에요.
+     ② th:name="${_csrf.parameterName}": 토큰의 이름표예요. 기본값은 _csrf예요.
+     ③ th:value="${_csrf.token}": 서버가 만들어 준 실제 토큰 값이에요. -->
 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 ```
-
-1. `type="hidden"`: 화면에는 보이지 않는 입력칸이에요.
-2. `th:name="${_csrf.parameterName}"`: 토큰의 이름표예요. 기본값은 `_csrf`예요.
-3. `th:value="${_csrf.token}"`: 서버가 만들어 준 실제 토큰 값이에요.
 
 ### 꼭 기억할 사실들
 1. 스프링 시큐리티는 **기본으로 CSRF 보호가 켜져 있어요.** `SecurityConfig`의 `csrf.disable()`이 주석 처리되어 있으니 SBB도 켜져 있어요.
@@ -362,14 +365,14 @@ DB에 `1234`처럼 비밀번호 원문(평문)을 그대로 저장했다가 DB�
 이 코드가 하는 일: BCrypt 암호화 도구를 빈으로 등록해요.
 
 ```java
+// ① 빈으로 등록했으니 다른 클래스에서
+//    private final PasswordEncoder passwordEncoder; 라고만 쓰면 스프링이 넣어 줘요.
+//    MemberService가 바로 이렇게 받아 써요. (7장 5단계)
 @Bean
-public PasswordEncoder passwordEncoder() {
-    return new BCryptPasswordEncoder();
+public PasswordEncoder passwordEncoder() {  // ② 반환 타입은 인터페이스인 PasswordEncoder예요.
+    return new BCryptPasswordEncoder();  // ③ 실제 객체는 BCryptPasswordEncoder예요.
 }
 ```
-
-1. 반환 타입은 인터페이스인 `PasswordEncoder`예요. 실제 객체는 `BCryptPasswordEncoder`예요.
-2. 빈으로 등록했으니 다른 클래스에서 `private final PasswordEncoder passwordEncoder;`라고만 쓰면 스프링이 넣어 줘요. `MemberService`가 바로 이렇게 받아 써요 (7장 5단계).
 
 #### ✋ 확인 질문
 회원 A와 B가 똑같이 비밀번호를 `1234`로 가입했어요. DB의 password 컬럼에 저장된 값은 같을까요?
@@ -391,14 +394,15 @@ public PasswordEncoder passwordEncoder() {
 이 코드가 하는 일: 빈 `MemberDto`를 만들어 회원가입 화면에 넘겨줘요.
 
 ```java
+// ① 파라미터에 MemberDto memberDto만 적어 두면,
+//    스프링이 "값이 비어 있는 MemberDto 객체를 만들어"
+//    모델에 memberDto라는 이름으로 자동으로 담아 줘요.
+//    (클래스 이름의 첫 글자를 소문자로 바꾼 이름이에요)
 @GetMapping("/signup")
 public String signup(MemberDto memberDto) {
-    return "member/signup";
+    return "member/signup";  // ② templates/member/signup.html을 그려요.
 }
 ```
-
-1. 파라미터에 `MemberDto memberDto`만 적어 두면, 스프링이 **값이 비어 있는 MemberDto 객체를 만들어** 모델에 `memberDto`라는 이름으로 자동으로 담아 줘요. (클래스 이름의 첫 글자를 소문자로 바꾼 이름이에요.)
-2. `return "member/signup"`: `templates/member/signup.html`을 그려요.
 
 - **들어오는 것**: 그냥 GET 요청 (데이터 없음)
 - **누가**: `MemberController.signup`
@@ -407,14 +411,15 @@ public String signup(MemberDto memberDto) {
 화면 쪽에서는 이 `memberDto`를 폼과 연결해요.
 
 ```html
+<!-- ① th:object="${memberDto}": 이 폼은 memberDto 객체와 짝이라는 뜻이에요. -->
 <form th:action="@{/member/signup}" th:object="${memberDto}" method="post">
+    <!-- ② th:field="*{username}": memberDto.username과 이 입력칸을 연결해요.
+         name="username", id, value를 자동으로 만들어 줘요. -->
     <input type="text" th:field="*{username}" id="username" class="form-control">
+    <!-- ③ #fields.hasErrors('username') / th:errors:
+         검증에 실패했을 때 그 필드의 에러 메시지를 보여 줘요. (3단계) -->
     <p th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="fieldError"></p>
 ```
-
-1. `th:object="${memberDto}"`: 이 폼은 `memberDto` 객체와 짝이라는 뜻이에요.
-2. `th:field="*{username}"`: `memberDto.username`과 이 입력칸을 연결해요. `name="username"`, `id`, `value`를 자동으로 만들어 줘요.
-3. `#fields.hasErrors('username')` / `th:errors`: 검증에 실패했을 때 그 필드의 에러 메시지를 보여 줘요 (3단계).
 
 ### 2단계: 폼 전송과 바인딩 (POST `/member/signup`)
 사용자가 칸을 채우고 회원가입 버튼을 누르면, 브라우저가 `username=kim&password1=...&email=...`처럼 **name=값** 묶음을 CSRF 토큰과 함께 POST로 보내요.
@@ -474,39 +479,45 @@ public String signup(@Valid MemberDto memberDto,
 `MemberDto`에 붙은 검증 어노테이션들이에요.
 
 ```java
+// ① @NotEmpty: 문자열이 null이 아니고 빈 문자열 ""도 아니어야 해요.
+//    아이디·비밀번호·이메일처럼 "꼭 뭔가 입력해야 하는 글자"에 써요.
+// ② message = "...": 실패했을 때 화면의 th:errors 자리에 보일 문장이에요.
 @NotEmpty(message = "사용자 ID는 필수 항목입니다.")
+// ③ @Size: 글자 수 범위예요. 아이디는 3~30자예요.
 @Size(min = 3, max = 30, message = "사용자ID는 3~30자로 입력하세요.")
 private String username;
 
 @NotEmpty(message = "비밀번호는 필수 항목입니다.")
-@Size(min = 4, message = "비밀번호는 4자 이상이어야 합니다.")
+@Size(min = 4, message = "비밀번호는 4자 이상이어야 합니다.")  // 비밀번호는 4자 이상이에요.
 private String password1;
 
 @NotEmpty(message = "비밀번호 확인은 필수 항목입니다.")
 private String password2;
 
 @NotEmpty(message = "이메일은 필수 항목입니다.")
-@Email(message = "올바른 이메일 형식이 아닙니다.")
+@Email(message = "올바른 이메일 형식이 아닙니다.")  // ④ 이메일 형식(a@b.com 모양)인지 검사해요.
 private String email;
 
+// ⑤ @NotNull: null만 아니면 통과해요.
+//    성별·학과는 enum(정해진 값 중 하나)이라 "빈 문자열" 개념이 없으니,
+//    선택했는지(null이 아닌지)만 봐요.
 @NotNull(message = "성별을 선택하세요.")
 private Gender gender;
 
 @NotNull(message = "학과를 선택하세요.")
 private Department department;
 
+// ⑥ @AssertTrue: 값이 true여야 통과해요.
+//    "등록 확인" 체크박스처럼 반드시 체크해야 하는 동의 항목에 써요.
+//    th:field 체크박스는 숨은 표시값(_registration)을 함께 보내 주고,
+//    스프링은 체크가 안 된 걸 보고 값을 false로 채워요.
+//    그래서 체크 안 하면 여기서 걸려요. (아래 ⚠️ 함정도 꼭 보세요)
 // 등록 확인(체크박스): 미체크 시 null 이므로 Boolean 권장
 @AssertTrue(message = "등록(이용) 확인에 동의해야 가입할 수 있습니다.")
 private Boolean registration;
 ```
 
-1. `@NotEmpty`: 문자열이 null이 아니고 **빈 문자열 `""`도 아니어야** 해요. 아이디·비밀번호·이메일처럼 "꼭 뭔가 입력해야 하는 글자"에 써요.
-2. `@Size(min = 3, max = 30)`: 글자 수 범위예요. 아이디는 3~30자, 비밀번호는 4자 이상이에요.
-3. `@Email`: 이메일 형식(`a@b.com` 모양)인지 검사해요.
-4. `@NotNull`: **null만 아니면** 통과해요. 성별·학과는 enum(정해진 값 중 하나)이라 "빈 문자열" 개념이 없으니, 선택했는지(null이 아닌지)만 봐요.
-5. `@AssertTrue`: 값이 **true여야** 통과해요. "등록 확인" 체크박스처럼 **반드시 체크해야 하는 동의 항목**에 써요. Thymeleaf의 `th:field` 체크박스는 숨은 표시값(`_registration`)을 함께 보내 주고, 스프링은 체크가 안 된 걸 보고 값을 **false**로 채워요. 그래서 체크 안 하면 여기서 걸려요.
-   - ⚠️ 함정: 교수님 코드 주석에는 "미체크 시 null"이라고 적혀 있지만, `th:field`를 쓰면 실제로는 false예요. 그리고 만약 정말 **null이면 `@AssertTrue`는 통과**시켜요(`@NotNull`·`@NotEmpty`·`@NotBlank` 말고는 대부분의 검증 어노테이션이 null을 "검사 안 함 = 통과"로 봐요). null까지 막으려면 `@NotNull`을 함께 붙여야 해요.
-6. `message = "..."`: 실패했을 때 화면의 `th:errors` 자리에 보일 문장이에요.
+> ⚠️ **함정**: 교수님 코드 주석에는 "미체크 시 null"이라고 적혀 있지만, `th:field`를 쓰면 실제로는 false예요. 그리고 만약 정말 **null이면 `@AssertTrue`는 통과**시켜요(`@NotNull`·`@NotEmpty`·`@NotBlank` 말고는 대부분의 검증 어노테이션이 null을 "검사 안 함 = 통과"로 봐요). null까지 막으려면 `@NotNull`을 함께 붙여야 해요.
 
 #### `@Valid` 바로 다음에 `BindingResult`가 와야 해요
 파라미터 순서가 `(@Valid MemberDto memberDto, BindingResult bindingResult, ...)`인 데는 이유가 있어요. 스프링은 **`@Valid` 파라미터 바로 다음 자리**에 있는 `BindingResult`에 그 객체의 검사 결과를 담아요.
@@ -523,12 +534,12 @@ private Boolean registration;
 - **넘기는 것**: 다르면 `password2` 칸에 에러를 붙여 화면으로 돌려보내요
 
 ```java
+// ① 첫 번째 값 "password2": 에러를 붙일 "필드 이름"이에요.
+//    그래서 화면의 password2 칸 아래(th:errors="*{password2}")에 메시지가 떠요.
+// ② 두 번째 값 "passwordIncorrect": 에러 코드(에러의 종류 이름)예요.
+// ③ 세 번째 값: 화면에 보여 줄 기본 메시지예요.
 bindingResult.rejectValue("password2", "passwordIncorrect", "2개의 패스워드가 일치하지 않습니다.");
 ```
-
-1. 첫 번째 값 `"password2"`: 에러를 붙일 **필드 이름**이에요. 그래서 화면의 password2 칸 아래(`th:errors="*{password2}"`)에 메시지가 떠요.
-2. 두 번째 값 `"passwordIncorrect"`: 에러 코드(에러의 종류 이름)예요.
-3. 세 번째 값: 화면에 보여 줄 기본 메시지예요.
 
 비슷한 메서드와 구분해 두세요.
 - **`rejectValue(필드, 코드, 메시지)`**: **특정 필드 하나**에 에러를 붙여요.
@@ -544,8 +555,14 @@ bindingResult.rejectValue("password2", "passwordIncorrect", "2개의 패스워�
 
 ```java
 public void createMember(@Valid MemberDto memberDto) {
+    // ① Member.builder()...build(): 화면용 객체(MemberDto)의 값을
+    //    DB용 객체(Member 엔티티)로 옮겨 담아요.
+    //    DTO에는 password1, password2가 둘 다 있지만, 엔티티에는 password 하나만 있어요.
     Member member = Member.builder()
             .username(memberDto.getUsername())
+            // ② 여기서 평문 비밀번호가 BCrypt 해시로 바뀌어요!
+            //    저장할 때니까 matches가 아니라 encode예요.
+            //    6장에서 등록한 PasswordEncoder 빈을 주입받아 쓰는 거예요.
             .password(passwordEncoder.encode(memberDto.getPassword1()))
             .email(memberDto.getEmail())
             .gender(memberDto.getGender())
@@ -553,13 +570,11 @@ public void createMember(@Valid MemberDto memberDto) {
             .registration(memberDto.getRegistration())
             .build();
 
+    // ③ INSERT 쿼리가 실행되어 DB에 저장돼요.
+    //    DB의 password 컬럼에는 1234가 아니라 $2a$10$... 같은 해시가 들어가요.
     memberRepository.save(member);
 }
 ```
-
-1. `Member.builder()...build()`: 화면용 객체(`MemberDto`)의 값을 DB용 객체(`Member` 엔티티)로 옮겨 담아요. DTO에는 `password1`, `password2`가 둘 다 있지만, 엔티티에는 `password` 하나만 있어요.
-2. `passwordEncoder.encode(memberDto.getPassword1())`: **여기서 평문 비밀번호가 BCrypt 해시로 바뀌어요.** `matches`가 아니라 `encode`예요. 저장할 때니까요. 6장에서 등록한 `PasswordEncoder` 빈을 주입받아 쓰는 거예요.
-3. `memberRepository.save(member)`: INSERT 쿼리가 실행되어 DB에 저장돼요. DB의 password 컬럼에는 `1234`가 아니라 `$2a$10$...` 같은 해시가 들어가요.
 
 ### 6단계: 중복 가입은 DB가 막아요: `DataIntegrityViolationException`
 - **들어오는 것**: 이미 있는 이메일로 가입하려는 요청
@@ -569,22 +584,28 @@ public void createMember(@Valid MemberDto memberDto) {
 먼저 `Member` 엔티티를 볼게요.
 
 ```java
+// ① nullable = false(비어 있으면 안 됨)만 있고 unique는 없어요.
+//    그래서 교수님 코드에서는 이메일만 다르면 같은 아이디로 또 가입할 수 있어요.
+//    (내 Spring_A에서는 username에도 unique = true를 추가했어요.
+//    시험은 교수님 코드 기준으로 생각하세요)
 @Column(nullable = false)
 private String username;                // 이름
 
 private String password;                // 비밀번호
 
+// ② unique = true예요.
+//    DB 테이블에 "이 컬럼은 값이 겹치면 안 된다"는 제약이 걸려요.
 @Column(unique = true, nullable = false)
 private String email;                   // 이메일
 
+// ③ enum을 "MALE"처럼 "이름 문자열"로 저장해요.
+//    기본값인 ORDINAL은 enum의 순서 번호(0, 1, 2...)로 저장하는데,
+//    나중에 enum 중간에 값을 추가하면 번호가 밀려서
+//    기존 데이터의 의미가 바뀌어 버려요. 그래서 STRING을 써요.
 @Enumerated(EnumType.STRING)
 @Column(nullable = false, length = 20)
 private Gender gender;                  // 성별
 ```
-
-1. `username`: `nullable = false`(비어 있으면 안 됨)만 있고 **unique는 없어요.** 그래서 교수님 코드에서는 이메일만 다르면 같은 아이디로 또 가입할 수 있어요. (내 `Spring_A`에서는 username에도 `unique = true`를 추가했어요. 시험은 교수님 코드 기준으로 생각하세요.)
-2. `email`: <strong>`unique = true`</strong>예요. DB 테이블에 "이 컬럼은 값이 겹치면 안 된다"는 제약이 걸려요.
-3. `@Enumerated(EnumType.STRING)`: enum을 `"MALE"`처럼 **이름 문자열**로 저장해요. 기본값인 `ORDINAL`은 enum의 순서 번호(0, 1, 2...)로 저장하는데, 나중에 enum 중간에 값을 추가하면 번호가 밀려서 기존 데이터의 의미가 바뀌어 버려요. 그래서 STRING을 써요.
 
 이미 있는 이메일로 저장하려고 하면, DB가 INSERT를 거부하고 스프링이 그 오류를 **`DataIntegrityViolationException`**(데이터 무결성 위반 예외)으로 바꿔 던져요. 컨트롤러의 `catch`가 이걸 받아서 `model.addAttribute("errorMsg", "이미 등록된 사용자 입니다.")`를 담고 가입 화면을 다시 그려요. 화면의 스크립트가 이 `errorMsg`를 `alert` 창으로 띄워요.
 
