@@ -62,43 +62,74 @@
 
 ### 코드 전체 보기
 이 코드가 하는 일: **"어떤 URL을 누구에게 열지, 로그인은 어떻게 할지"를 정한 필터 체인 하나와, 비밀번호 암호화 도구를 빈으로 등록해요.**
+설명은 코드 안 주석(`//`)에 한 줄씩 달아 뒀어요. 위에서부터 순서대로 읽으면 돼요.
 
 ```java
+// ① 설정 클래스라는 표시예요.
+//    이 어노테이션이 빈을 직접 만드는 건 아니에요.
+//    "이 클래스 안에 @Bean 메서드가 있으니 찾아서 실행해 줘"라고 스프링에게 알려 주는 역할이에요.
+//    그러면 스프링이 각 @Bean 메서드가 return한 객체를 빈으로 등록해요.
 @Configuration
+
+// ② 웹 보안(스프링 시큐리티) 기능을 켜요.
+//    자바(JDK) 기본 기능이 아니라 "스프링 시큐리티" 라이브러리가 제공하는 어노테이션이에요.
+//    (build.gradle에 spring-boot-starter-security를 추가해야 쓸 수 있어요)
 @EnableWebSecurity
-@EnableMethodSecurity(prePostEnabled = true)  // @PreAuthorize 애노테이션을 메서드 단위로 사용하기 위해 필요
+
+// ③ 메서드 단위 보안을 켜요. 컨트롤러 메서드 위에 @PreAuthorize("isAuthenticated()")를 쓸 수 있게 돼요.
+//    이게 없으면 @PreAuthorize는 에러 없이 "조용히 무시"돼요. (Day 3에서 자세히)
+@EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
+    // ④ 보안 규칙 묶음(필터 체인)을 빈으로 등록하는 메서드예요.
+    //    스프링이 HttpSecurity라는 "설정 도우미"를 넣어 주면,
+    //    우리는 거기에 규칙을 적고 마지막에 http.build()로 완성품을 돌려줘요.
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
+        // ⑤ 폼 로그인 설정 (4장에서 자세히)
+        //    form -> form.xxx() 모양 = "람다 DSL":
+        //    "formLogin 설정 객체를 form이라는 이름으로 받아서, 그 위에 옵션을 줄줄이 붙인다"라고 읽어요.
         http.formLogin(form -> form
-                .loginPage("/member/login")
-                .defaultSuccessUrl("/")
-                .failureUrl("/member/login/error")
-                .usernameParameter("username")
-                .passwordParameter("password")
-                .permitAll()
+                .loginPage("/member/login")          // 로그인 "화면" 주소 (내가 만든 login.html을 보여 줌)
+                .defaultSuccessUrl("/")              // 로그인 성공하면 이동할 곳 (원래 가려던 곳이 있으면 그곳)
+                .failureUrl("/member/login/error")   // 로그인 실패하면 이동할 곳
+                .usernameParameter("username")       // 폼 <input name="username">의 값을 아이디로 사용
+                .passwordParameter("password")       // 폼 <input name="password">의 값을 비밀번호로 사용
+                .permitAll()                         // 로그인 화면 자체는 누구나 볼 수 있게
         );
+        // ※ loginProcessingUrl(...)을 안 적었으니 로그인 "처리(POST)" 주소도 /member/login이에요.
+        //   POST /member/login은 컨트롤러가 아니라 시큐리티 필터가 받아서 처리해요.
 
+        // ⑥ 로그아웃을 기본 설정으로 켜요. withDefaults() = "따로 바꿀 것 없이 기본값으로".
+        //    기본 로그아웃 주소는 POST /logout이에요. (Day 3에서 자세히)
         http.logout(Customizer.withDefaults());
+
+        // ⑦ 이 줄이 주석 처리되어 있으니 CSRF 보호는 "켜져 있는" 상태예요. (5장에서 자세히)
+        //    켜져 있으면 POST 폼에 _csrf 토큰이 없을 때 403이 나요.
         //http.csrf(csrf -> csrf.disable());
 
+        // ⑧ URL별 출입 규칙 (3장에서 자세히)
+        //    위에서부터 차례로 검사하고, "처음 맞는 규칙 하나만" 적용해요.
         http.authorizeHttpRequests((authorize) -> authorize
-                .requestMatchers("/css/**", "/js/**").permitAll()
-                .requestMatchers("/").permitAll()
-                .requestMatchers("/question/**").permitAll()  // 질문까지는 그냥 접근 할 수 있도록 풀어줌.
-                .requestMatchers("/member/**").permitAll()
-                .anyRequest().authenticated());
+                .requestMatchers("/css/**", "/js/**").permitAll()  // CSS·JS 파일: 누구나 (로그인 화면도 꾸며야 하니까)
+                .requestMatchers("/").permitAll()                  // 메인 화면: 누구나
+                .requestMatchers("/question/**").permitAll()       // 질문 목록·상세 등: 누구나
+                .requestMatchers("/member/**").permitAll()         // 로그인·회원가입 화면: 누구나 (가입은 로그인 전에 하니까)
+                .anyRequest().authenticated());                    // 위에 안 걸린 나머지 전부: 로그인한 사람만 → 반드시 맨 마지막
 
-        return http.build();
+        return http.build();  // 적은 규칙으로 필터 체인을 완성해서 돌려줌 → 스프링이 빈으로 등록
     }
 
+    // ⑨ 비밀번호 암호화 도구를 빈으로 등록해요. (6장에서 자세히)
+    //    회원가입 때 encode(평문)로 암호화해서 저장하고, 로그인 때 matches(평문, 암호문)로 비교해요.
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // ⑩ 로그인 검사를 총괄하는 AuthenticationManager를 빈으로 꺼내 둬요.
+    //    (이 빈이 없어도 폼 로그인은 동작해요. Day 3의 로그인 흐름에서 등장해요)
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration authenticationConfiguration) throws Exception {
@@ -106,23 +137,6 @@ public class SecurityConfig {
     }
 }
 ```
-
-줄 단위로 볼게요.
-1. `@Configuration`: "이 클래스는 설정 클래스이고, 안에 `@Bean` 메서드가 있어요"라고 스프링에게 알려 줘요.
-2. `@EnableWebSecurity`: 웹 보안 기능을 켜요.
-3. `@EnableMethodSecurity(prePostEnabled = true)`: 컨트롤러 메서드 위에 `@PreAuthorize`를 쓸 수 있게 해 줘요. Day 3에서 자세히 배워요.
-4. `@Bean public SecurityFilterChain filterChain(HttpSecurity http)`: **필터 체인을 빈으로 등록하는 메서드**예요. 스프링이 `HttpSecurity`라는 "설정 도우미" 객체를 넣어 주면, 우리는 거기에 규칙을 적고 `http.build()`로 완성된 필터 체인을 돌려줘요.
-5. `http.formLogin(...)`: 아이디/비밀번호 입력 폼으로 로그인하겠다는 설정이에요 (4장).
-6. `http.logout(Customizer.withDefaults())`: 로그아웃을 기본 설정으로 켜요. `Customizer.withDefaults()`는 "따로 바꿀 것 없이 기본값으로"라는 뜻이에요 (Day 3).
-7. `//http.csrf(csrf -> csrf.disable());`: 주석 처리되어 있으니 CSRF 보호는 **켜져 있는** 상태예요 (5장).
-8. `http.authorizeHttpRequests(...)`: URL별로 누구에게 열지 정해요 (3장).
-9. `@Bean PasswordEncoder passwordEncoder()`: 비밀번호를 암호화하는 도구를 빈으로 등록해요 (6장).
-10. `@Bean AuthenticationManager ...`: 로그인 검사를 총괄하는 객체를 빈으로 꺼내 둬요. Day 3의 로그인 흐름에서 등장해요.
-
-### 람다 DSL: `form -> form.loginPage(...)`는 뭔가요?
-`http.formLogin(form -> form.loginPage(...)...)`처럼 **"설정할 대상을 받아서(form) 그 위에 옵션을 줄줄이 붙이는"** 모양을 람다 DSL이라고 불러요.
-`form ->` 부분은 "formLogin 설정 객체를 form이라는 이름으로 받아서"라고 읽으면 돼요.
-예전 버전에서는 `.and()`로 길게 이어 쓰는 방식도 있었지만, 지금 쓰는 최신 시큐리티(스프링 부트 4)에서는 이 람다 방식으로 써요.
 
 #### ✋ 확인 질문
 `SecurityFilterChain`을 스프링에 등록할 때, 클래스에 `@Component`를 붙이지 않고 `@Bean` 메서드를 쓰는 이유는 뭘까요?
