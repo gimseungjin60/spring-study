@@ -59,7 +59,24 @@ modified -> 수정된 이란뜻 그래서
 
 
 
+=================================================================================================
+Day 4 - DI, Ioc, JPA, Thymeleaf 
+DI(Dependency Injection) - 의존성 주입
+"객체가 필요한 다른 객체를 직접 만들지 않고 외부에서 잔달받는 것임"
 
+public class OrderManager{
+ private CarMaker maker = new KiaMaker();
+ } -> 이렇게 직접 객체를 생성하면 KiaMaker를 HyundaiMaker로 바꿀 때 코드를 수정해야함.
+
+
+
+ DI 적용 시
+ public class OrderManager{
+  private final Carmaker maker;
+  public OrderManager(CarMaker maker) {
+   this.maker = maker;
+  }
+ } -> 필요한 객체를 외부에서 잔달 받을 수 있음.
 
 
 
