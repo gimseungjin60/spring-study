@@ -1,0 +1,71 @@
+#나혼자 공부하면서 배운 점 작성
+로그인 전체 실행 순ㅇ서
+1. 로그인 필터 -> 데이터를 갖고옴
+2. AuthenticationManager 
+-> 인증 처리를 담당
+3. loadUserbyUsername()
+DB에서 사용자 조회
+4. PasswordEncoder.matches()
+입력 비밀번호와 저장된 해시 비교
+5. 인증 성공
+authentication 객체 생성 및 SecuryContext에 저장
+6. 세션 유지
+ 
+권한 검사 -> hasRole
+
+requestmatchers("/admi/**").hasRole("Admin")
+
+requestMatchers() -> 인가 규칙을 적용해주는 메서드 
+
+@PreAuthorize 프리어소라이즈 
+preauthorize -> Spring Security에서 특정 메서드가 실행되기 전
+사용자의 권한을 미리 검사하는 어노테이션 
+
+-> 자격이 없으면 실행 안함 자격이 있으면 실행 
+
+
+@PreAuthorize("isAuthenticated()")
+-> 로그인 하지 않은 사용자는 해당 메서드를 사용할 수 없음.
+
+
+@GetMapping("/create") -> create 화면 부분 출력(화면만 출력임 페이지)
+public string create(Principal princial) {
+  String username = principal.getName(); -> Principal은 현재 로그인한 사용자를 나타내는 정보임 뒤에 getName을 붙인거면 현재로그인한 사용자의 이름을 갖고오는것임
+
+  return "question/create";
+}
+
+
+---------------------------------------------------
+화면 보안 Thymeleaf에서 사용하는 보안 속성 :
+<li sec:authorize = 'isAnonymois()"> -> isAnonymous 어나니먼스는 비로그인 사용자를 뜻함
+is Authenticated() -> 로그인 사용자를 뜻함
+haRole("ADMIN") -> 관리자 권한 사용자 확인.
+
+근데 왜 화면에서 버튼을 숨겼는데 Controller에서도 권한을 검사할까 ?
+-> 사용자가 직접 URL을 입력하거나 개발자 도구로 요청을 보낼 수 있기 때문에 
+외부 버튼이 사라지더라도 이중 차단을 진행해야 함.
+화면에 숨기는것이 보안의 수단은 아님. 서버에서 반드시 이중 차단 필요 .
+
+Auditing -> 작성일, 수정일, 작성자 등을 자동으로 기록 시키는 기능.
+modified -> 수정된 이란뜻 그래서 
+@LastModifiedDate -> 수정된 날짜
+@CreateDate -> 생성 날짜 
+@CreateBy -> 생성한 사용자
+@LastModifiedBy - > 마지막 수정한 사용자
+@MappedSuperclass -> 부모 클래스의 매핑 정보를 자식 엔티티에 전달하는것.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
