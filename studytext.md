@@ -76,7 +76,46 @@ public class OrderManager{
   public OrderManager(CarMaker maker) {
    this.maker = maker;
   }
- } -> 필요한 객체를 외부에서 잔달 받을 수 있음.
+ } -> 필요한 객체를 외부에서 전달 받을 수 있음.
+
+
+Ioc(Inversion of control) : 제어의 역전
+객체의 생성과 관리 권한을 개발자가 아닌 스프링 컨테이너가 담당하는 것임.
+DI -> 필요한 객체를 외부에서 주입
+IOC -> 객체 생성 및 관리 권한을 외부 컨테이너에 위임 (약간 DI 상위 버전이라고 생각?)
+Bean -> 스프링 컨테이너가 관리하는 객체임 그래서 단일 클래스만 불러와 실행 가능하다고 들음 @Bean
+Container -> Bean을 생성하고 관리하는 공간.
+
+관련 어노테이션으로는
+@Component -> 일반적인 Bean을 등록함.
+@Controller -> 컨트롤러 Bean을 등록
+@Service -> 서비스 Bean 등록.
+@Repositoy -> 데이터 접근 Bean 등록
+@Autowired -> 의존성 주입
+@Qualifier -> 주입할 Bean 지정
+@Bean -> 메서드 반환 객체를 Bean으로 등록
+@configuration -> 설정 클래스를 지정하는 것.
+참 많다 ;
+
+여기서 제일 중요한 세가지는
+@Component -> 클래스를 Bean으로 등록
+@Bean -> 메서드의 반환객체를 Bean으로 등록하는 것임.
+@Qualifier("hyundai") -> 특정 이름의 Bean 선택.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
