@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디지털공학 기말 정리</title>
+<meta name="claude:search" content="디지털공학 기말고사 공부 페이지. AC 3상 모터와 스테퍼 모터는 버튼으로 한 단계씩 돌려 보며 이해하고, 차동 오피앰프와 DAC는 칠판 풀이 그대로의 답안과 줄별 이유를 본다. 가리기 모드로 답안을 가리고 직접 써 본 뒤 확인하는 시험 대비 노트.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 시험 전날 밤 옆자리 조교. 짧고 정확하게, 손으로 따라 쓰게.
+   IDEA: 칠판을 그대로 옮긴 답안지 + 직접 돌려 보는 실험대.
+   PICTURE: 문항마다 맨 위에 움직이는 그림(회전자·파형·타임차트·비트 토글).
+   COLOUR and TYPE: 흰 바탕, 먹색, 칠판 마커 빨강(N, 강조)·파랑(S, 보조). Noto Serif KR 제목, Noto Sans KR 본문.
+   LAYOUT: 한 열. 문항마다 ① 이해하기(위젯) ② 칠판 답안(가리기 가능) ③ 한 줄 암기. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e6e8ee);--mute:light-dark(#5a6070,#9aa1b2);--red:light-dark(#c1121f,#ff6b6b);--blue:light-dark(#0b4f8a,#6fb0ff);--line:light-dark(#d9dde5,#2a303b);--panel:light-dark(#f4f6fa,#171b23);--hl:light-dark(#fff1c2,#3a3216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:30px 0 16px}
+h1,h2{font-family:"Noto Serif KR",serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,42px)}h2{font-size:clamp(24px,4.6vw,32px);margin:4px 0 4px}
+h3{font-size:18px;margin:26px 0 8px;display:flex;align-items:center;gap:8px}
+h3 .tag{font-size:13px;font-weight:800;color:#fff;background:var(--ink);border-radius:4px;padding:1px 8px}
+.plan{background:var(--panel);border-radius:10px;padding:12px 16px;margin:14px 0 0}
+.plan ol{margin:4px 0 0;padding-left:1.3em}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .bar{display:flex;gap:6px;padding:8px 0;overflow-x:auto;align-items:center}
+nav a,.btn{flex:none;font:inherit;font-weight:600;font-size:15px;min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:20px;color:var(--ink);background:var(--bg);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.btn.on,.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#quizBtn{margin-left:auto;border-color:var(--red);color:var(--red)}#quizBtn[aria-pressed=true]{background:var(--red);color:#fff}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+section{padding:30px 0 22px;border-bottom:2px solid var(--ink)}
+.q{color:var(--red);font-weight:800;font-size:15px}
+.one{font-size:17px;margin:6px 0 0}
+.lab{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.lab .row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center}
+.lab .rot svg{width:170px;height:170px;display:block}
+.say{background:var(--hl);border-radius:8px;padding:8px 12px;font-size:16px}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chart{width:100%;height:230px;display:block;margin-top:8px}
+.tchart{width:100%;height:200px;display:block;margin-top:8px}
+.mini{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.mini td,.mini th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center}
+.n{color:var(--red);font-weight:800}.s{color:var(--blue);font-weight:800}
+.ans{counter-reset:l;margin:0;padding:0;list-style:none}
+.ans li{counter-increment:l;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 6px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ans li::before{content:counter(l);font-weight:800;color:var(--red);text-align:right}
+.f{font-size:17.5px;font-weight:600;padding:2px 0;overflow-wrap:anywhere}
+.why{grid-column:2;font-size:14.5px;color:var(--mute)}
+.why::before{content:"왜? "; font-weight:800;color:var(--blue)}
+.f.key{display:inline-block;border:2px solid var(--red);border-radius:6px;padding:4px 10px}
+.memo{border-left:4px solid var(--blue);background:var(--panel);padding:8px 14px;margin:14px 0 0;border-radius:0 8px 8px 0}
+.memo b{color:var(--blue)}
+.circ{overflow-x:auto;margin:8px 0}.circ svg{min-width:400px;width:100%;max-width:640px;display:block}
+svg text{fill:var(--ink);font-family:"Noto Sans KR",sans-serif}
+table.t{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px;text-align:center}
+table.t th{border-bottom:2px solid var(--ink)}table.t td:first-child{white-space:nowrap}
+.bits{display:flex;gap:8px;flex-wrap:wrap}
+.bit{font:inherit;font-weight:800;min-width:92px;min-height:56px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;line-height:1.2}
+.bit small{display:block;font-weight:600;font-size:12px;color:var(--mute)}
+.bit.on{background:var(--red);border-color:var(--red);color:#fff}.bit.on small{color:#fff}
+.stairs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;align-items:end;height:120px;margin-top:12px}
+.stairs div{background:var(--line);border-radius:3px 3px 0 0;position:relative}
+.stairs div.cur{background:var(--red)}
+.stairs span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--mute)}
+.big{font-size:21px;font-weight:800;margin-top:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.card{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:15.5px}
+.card b{display:block;color:var(--red)}
+footer{padding:24px 0 60px;color:var(--mute);font-size:14px}
+html{scroll-padding-top:64px}
+/* quiz mode */
+body.quiz .hide{filter:blur(7px);cursor:pointer;user-select:none}
+body.quiz .hide.shown{filter:none}
+@media(max-width:560px){.lab .row{grid-template-columns:1fr;justify-items:center}.lab .row>*{width:100%}.lab .rot{display:flex;justify-content:center}.f{font-size:16.5px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>디지털공학 기말 정리</h1>
+<div class="plan"><b>오늘 밤 공부 순서 (문항당 15분)</b>
+<ol>
+<li><b>이해하기</b>: 그림의 ▶ 버튼을 눌러 한 단계씩 돌려 본다.</li>
+<li><b>칠판 답안</b>: 위에서부터 손으로 한 번 따라 쓴다. 막히면 "왜?" 줄을 읽는다.</li>
+<li><b>가리기 모드</b>를 켜고 빈 종이에 다시 써 본다. 가려진 줄을 눌러 확인.</li>
+<li>내일 아침엔 맨 아래 <b>암기 카드</b>만 본다.</li>
+</ol></div>
+</header>
+</div>
+<nav><div class="wrap bar">
+<a href="#ac">1 AC</a><a href="#step">2 스테퍼</a><a href="#diff">3 오피앰프</a><a href="#dac">4 DAC</a><a href="#cram">암기</a>
+<button class="btn" id="quizBtn" aria-pressed="false">가리기</button>
+</div></nav>
+<main class="wrap">
+
+<!-- 1 AC -->
+<section id="ac">
+<div class="q">문제 1</div>
+<h2>AC모터 동작과 원리</h2>
+<p class="one">u, v, w 코일에 120°씩 늦은 교류를 흘리면 <b>N극이 u → v → w로 옮겨 다니고</b>, 가운데 자석이 그걸 쫓아 60°씩 돈다.</p>
+
+<h3><span class="tag">이해하기</span> ▶ 눌러서 돌려 보기</h3>
+<div class="lab">
+<div class="row"><div class="rot" id="acRot"></div>
+<div><table class="mini"><tr><th>u</th><th>v</th><th>w</th></tr><tr id="acNow"></tr></table><div class="say" id="acSay" style="margin-top:8px"></div></div></div>
+<svg id="sine" class="chart" role="img" aria-label="3상 사인파"></svg>
+<div class="ctrl"><button class="btn" id="acPrev">◀ 이전</button><button class="btn" id="acNext">다음 ▶</button><button class="btn" id="acPlay" aria-pressed="false">자동 재생</button></div>
+</div>
+<p class="memo">규칙 두 개만 기억: <b>파형이 0 위(+) = N, 아래(−) = S</b> · <b>회전자 S극은 고정자 N극 쪽을 본다</b></p>
+
+<h3><span class="tag">칠판 답안</span></h3>
+<ol class="ans">
+<li><div class="f hide">교류: f = 1/T, 60Hz → T = 1/60s, V<sub>p</sub> = √2 × 220 ≈ 311V</div><div class="why">220V는 실효값(RMS). 최대값은 √2배.</div></li>
+<li><div class="f hide">코일에 AC: + 일 때 N극, − 일 때 S극</div><div class="why">전류 방향이 바뀌면 자석 방향도 바뀐다.</div></li>
+<li><div class="f hide">고정자 u(위), v(오른쪽 아래), w(왼쪽 아래) 120° 간격</div><div class="why">3 × 120° = 360°. 그림을 그린다.</div></li>
+<li><div class="f hide">u = sin θ, v = sin(θ−120°), w = sin(θ−240°)</div><div class="why">세 파형을 120°씩 밀어서 한 그래프에 그린다.</div></li>
+<li><div class="hide"><table class="t"><tr><th></th><th>θ</th><th>u</th><th>v</th><th>w</th><th>회전자 S</th></tr><tbody id="acTab"></tbody></table></div><div class="why">각 세로선에서 파형이 0 위면 N, 아래면 S. 회전자 그림 6개를 같이 그린다.</div></li>
+<li><div class="f hide">한 단계 60° × 6 = 360° 한 바퀴 (회전자계)</div><div class="why">N극 위치가 60°씩 이동하니 회전자도 60°씩.</div></li>
+<li><div class="f hide">u → v → w 순서 = 시계방향, 두 상 바꾸면 반시계</div><div class="why">노트: u가 N일 때 v가 S면 오른쪽(시계), w가 S면 왼쪽(반시계).</div></li>
+<li><div class="f hide">극은 3의 배수 · 브러시 없음 · 인버터로 RPM 제어</div><div class="why">3극이면 너무 빠름. 브러시가 없어 마모·녹 적음. 인버터: DC→AC, 주파수로 속도 조절(전기차).</div></li>
+</ol>
+</section>
+
+<!-- 2 STEPPER -->
+<section id="step">
+<div class="q">문제 2</div>
+<h2>스테퍼모터 1상 · 2상 제어</h2>
+<p class="one">펄스 하나에 <b>한 칸씩 딸깍</b> 도는 모터. 켜진 극이 N이 되고, 회전자 S극이 그쪽으로 끌려간다. A 위, B 오른쪽, Ā 아래, B̄ 왼쪽.</p>
+
+<h3><span class="tag">이해하기</span> 방식 고르고 ▶</h3>
+<div class="lab">
+<div class="ctrl" style="margin:0 0 10px" id="stTabs"><button class="btn" data-m="1">1상</button><button class="btn" data-m="2">2상</button><button class="btn" data-m="12">1-2상 (참고)</button></div>
+<div class="row"><div class="rot" id="stRot"></div><div class="say" id="stSay"></div></div>
+<svg id="tchart" class="tchart" role="img" aria-label="타임차트"></svg>
+<div class="ctrl"><button class="btn" id="stPrev">◀ 이전</button><button class="btn" id="stNext">다음 ▶</button><button class="btn" id="stPlay" aria-pressed="false">자동 재생</button></div>
+</div>
+
+<h3><span class="tag">칠판 답안</span></h3>
+<ol class="ans">
+<li><div class="f hide">스테퍼 = Stepping: 펄스 1개 = 1스텝</div><div class="why">펄스 수로 위치, 펄스 속도로 회전 속도를 정한다.</div></li>
+<li><div class="f hide">고정자 A(위) B(오른쪽) Ā(아래) B̄(왼쪽) 그림</div><div class="why">켜진(1) 극 = N. 회전자 S가 그쪽으로.</div></li>
+<li><div class="f hide">1상: A → B → Ā → B̄ (한 번에 1개 ON)</div><div class="why">타임차트는 한 줄씩 계단. 회전자 그림 ①~④: S가 위 → 오른쪽 → 아래 → 왼쪽, 90°씩.</div></li>
+<li><div class="f hide">2상: AB → BĀ → ĀB̄ → B̄A (한 번에 2개 ON)</div><div class="why">펄스가 2칸 길이로 한 칸씩 겹침. 회전자는 두 극 사이(대각선)를 보고 90°씩. 두 극이 같이 당겨 토크 큼.</div></li>
+<li><div class="f hide">순서 거꾸로 (A → B̄ → Ā → B) = 역회전</div><div class="why">N극이 반대 방향으로 옮겨 가니까.</div></li>
+<li><div class="hide"><table class="t"><tr><th>선</th><th>방식</th><th>핵심</th></tr>
+<tr><td>4선</td><td>Bi-polar</td><td>전류 방향 바꿔 N/S ("2상 모터"는 틀린 말)</td></tr>
+<tr><td>5선</td><td>Uni-polar</td><td>4상 한쪽 선을 모아 GND</td></tr>
+<tr><td>6선</td><td>둘 다 가능</td><td>A–Ā, B–B̄ 연결: 들어오는 쪽 N, 나가는 쪽 S</td></tr></table></div><div class="why">바이폴라는 A가 N이면 Ā는 S, 한 상 양쪽이 같이 일한다.</div></li>
+<li><div class="f hide">RPM: 1초 60바퀴 × 60초 = 3600RPM</div><div class="why">RPM = 분당 회전수, 타코메타로 측정. 60Hz = 1/60초에 1바퀴.</div></li>
+<li><div class="f hide">실제: 50이빨 × 4스텝 = 200스텝 → 1.8°/스텝</div><div class="why">4스텝마다 이빨 하나. 더 잘게 = 마이크로스텝.</div></li>
+</ol>
+</section>
+
+<!-- 3 OPAMP -->
+<section id="diff">
+<div class="q">문제 3</div>
+<h2>차동 오피앰프 출력식 증명</h2>
+<p class="one">무기는 딱 두 개. <b>① 오피앰프로 전류가 안 들어간다 (I<sub>op</sub> = 0) → I<sub>1</sub> = I<sub>2</sub></b> <b>② V<sub>−</sub> = V<sub>+</sub></b>. 이걸로 식 세우고 V<sub>o</sub>만 남기면 끝.</p>
+
+<h3><span class="tag">기본</span> 칠판 첫 장</h3>
+<ol class="ans">
+<li><div class="f hide">V = I<sub>n</sub>R<sub>n</sub> → I<sub>n</sub> = (V<sub>1</sub> − V<sub>2</sub>)/R<sub>n</sub></div><div class="why">전류 = (높은 전압 − 낮은 전압) ÷ 저항. 화살표 방향대로 앞 − 뒤.</div></li>
+<li><div class="f hide">R = ∞ → I<sub>op</sub> = 0, V<sub>−</sub> = V<sub>+</sub></div><div class="why">저항이 무한대면 전류가 못 흐르고, 전류가 없으면 양끝 전압이 같다(등전위).</div></li>
+<li><div class="f hide">I<sub>1</sub> = I<sub>2</sub> + I<sub>op</sub> = I<sub>2</sub></div><div class="why">들어온 전류 = 나간 전류. I<sub>op</sub>는 0.</div></li>
+<li><div class="f hide">b/a = d/c → ad = bc</div><div class="why">분수 = 분수는 엇갈려 곱해서 분모를 없앤다.</div></li>
+</ol>
+
+<h3><span class="tag">예제</span> 비반전 증폭기</h3>
+<div class="circ"><svg viewBox="0 0 520 200" role="img" aria-label="비반전 증폭기"><g id="nonC"></g></svg></div>
+<ol class="ans">
+<li><div class="f hide">V<sub>1</sub> = 0, V<sub>4</sub> = V<sub>o</sub>, V<sub>−</sub> = V<sub>+</sub> = V<sub>i</sub> = V<sub>2</sub> = V<sub>3</sub></div><div class="why">V<sub>1</sub>은 접지. + 단자에 V<sub>i</sub>가 들어오니 − 쪽도 V<sub>i</sub>.</div></li>
+<li><div class="f hide">I<sub>1</sub> = (V<sub>1</sub> − V<sub>2</sub>)/R<sub>1</sub> = −V<sub>i</sub>/R<sub>1</sub></div><div class="why">0 − V<sub>i</sub>.</div></li>
+<li><div class="f hide">I<sub>2</sub> = (V<sub>3</sub> − V<sub>4</sub>)/R<sub>2</sub> = (V<sub>i</sub> − V<sub>o</sub>)/R<sub>2</sub></div><div class="why">R<sub>2</sub> 양끝 전압.</div></li>
+<li><div class="f hide">I<sub>1</sub> = I<sub>2</sub> → −R<sub>2</sub>V<sub>i</sub> = R<sub>1</sub>(V<sub>i</sub> − V<sub>o</sub>)</div><div class="why">ad = bc로 분모 없애기.</div></li>
+<li><div class="f hide">R<sub>1</sub>V<sub>o</sub> = R<sub>1</sub>V<sub>i</sub> + R<sub>2</sub>V<sub>i</sub> = (R<sub>1</sub>+R<sub>2</sub>)V<sub>i</sub></div><div class="why">V<sub>o</sub>를 왼쪽으로 모으기.</div></li>
+<li><div class="f key hide">V<sub>o</sub> = (1 + R<sub>2</sub>/R<sub>1</sub>)V<sub>i</sub></div><div class="why">y = ax 꼴. a = 1 + R<sub>2</sub>/R<sub>1</sub>. 예: 9k/1k → 10배.</div></li>
+</ol>
+
+<h3><span class="tag">본 문제</span> 차동 증폭기</h3>
+<div class="circ"><svg viewBox="0 0 520 280" role="img" aria-label="차동 증폭기, 노드 V01~V08"><g id="diffC"></g></svg></div>
+<ol class="ans">
+<li><div class="f hide">V<sub>o</sub> = V<sub>04</sub>, V<sub>1</sub> = V<sub>01</sub>, V<sub>2</sub> = V<sub>05</sub></div><div class="why">그림에 노드 이름부터 붙인다.</div></li>
+<li><div class="f hide">V<sub>−</sub> = V<sub>+</sub> = V<sub>02</sub> = V<sub>03</sub> = V<sub>06</sub> = V<sub>07</sub></div><div class="why">가상단락. 같은 선 위의 점은 같은 전압.</div></li>
+<li><div class="f hide">I<sub>3</sub> = I<sub>4</sub> = I = V<sub>2</sub>/(R<sub>3</sub>+R<sub>4</sub>)</div><div class="why">I<sub>op</sub> = 0이라 R<sub>3</sub>, R<sub>4</sub>는 그냥 직렬 → R = R<sub>3</sub>+R<sub>4</sub>.</div></li>
+<li><div class="f key hide">V<sub>+</sub> = R<sub>4</sub>I<sub>4</sub> = R<sub>4</sub>/(R<sub>3</sub>+R<sub>4</sub>) · V<sub>2</sub></div><div class="why">R<sub>4</sub>에 걸리는 전압 = 분압.</div></li>
+<li><div class="f hide">I<sub>1</sub> = (V<sub>01</sub> − V<sub>02</sub>)/R<sub>1</sub> = (V<sub>1</sub> − V<sub>+</sub>)/R<sub>1</sub></div><div class="why">V<sub>02</sub>는 V<sub>−</sub> = V<sub>+</sub>.</div></li>
+<li><div class="f hide">I<sub>2</sub> = (V<sub>03</sub> − V<sub>04</sub>)/R<sub>2</sub> = (V<sub>+</sub> − V<sub>o</sub>)/R<sub>2</sub></div><div class="why">V<sub>03</sub>도 V<sub>+</sub>, V<sub>04</sub>는 출력.</div></li>
+<li><div class="f hide">I<sub>1</sub> = I<sub>2</sub> → R<sub>1</sub>(V<sub>+</sub> − V<sub>o</sub>) = R<sub>2</sub>(V<sub>1</sub> − V<sub>+</sub>)</div><div class="why">ad = bc.</div></li>
+<li><div class="f hide">R<sub>1</sub>V<sub>+</sub> − R<sub>1</sub>V<sub>o</sub> = R<sub>2</sub>V<sub>1</sub> − R<sub>2</sub>V<sub>+</sub></div><div class="why">괄호 풀기.</div></li>
+<li><div class="f hide">R<sub>1</sub>V<sub>o</sub> = −R<sub>2</sub>V<sub>1</sub> + R<sub>2</sub>V<sub>+</sub> + R<sub>1</sub>V<sub>+</sub> = (R<sub>1</sub>+R<sub>2</sub>)V<sub>+</sub> − R<sub>2</sub>V<sub>1</sub></div><div class="why">V<sub>o</sub>만 왼쪽에 두고 나머지 넘기기 (부호 뒤집힘).</div></li>
+<li><div class="f hide">V<sub>o</sub> = (R<sub>1</sub>+R<sub>2</sub>)/R<sub>1</sub> · V<sub>+</sub> − R<sub>2</sub>/R<sub>1</sub> · V<sub>1</sub></div><div class="why">양변 ÷ R<sub>1</sub>.</div></li>
+<li><div class="f key hide">V<sub>o</sub> = (R<sub>1</sub>+R<sub>2</sub>)/R<sub>1</sub> · R<sub>4</sub>/(R<sub>3</sub>+R<sub>4</sub>) · V<sub>2</sub> − R<sub>2</sub>/R<sub>1</sub> · V<sub>1</sub></div><div class="why">4번의 V<sub>+</sub> 대입. 이게 증명 결과.</div></li>
+<li><div class="f key hide">ex) R<sub>1</sub>=R<sub>2</sub>=R<sub>3</sub>=R<sub>4</sub> → V<sub>o</sub> = 2·½·V<sub>2</sub> − V<sub>1</sub> = V<sub>2</sub> − V<sub>1</sub></div><div class="why">(R+R)/R = 2, R/(R+R) = ½. 두 입력의 "차" → 차동증폭기.</div></li>
+</ol>
+</section>
+
+<!-- 4 DAC -->
+<section id="dac">
+<div class="q">문제 4</div>
+<h2>DAC의 원리</h2>
+<p class="one">디지털(0/1) → 아날로그 전압. 비트마다 저항을 <b>2R, 4R, 8R</b>로 달리해서 <b>½, ¼, ⅛</b>씩 더한다. 10진수 256 = 2·10² + 5·10¹ + 6·10⁰ 처럼 2진수 자리값 2², 2¹, 2⁰.</p>
+
+<h3><span class="tag">이해하기</span> 비트를 눌러 보기</h3>
+<div class="lab">
+<div class="bits" id="bits"></div>
+<div class="say" id="dacSay" style="margin-top:10px"></div>
+<div class="stairs" id="stairs" aria-hidden="true"></div>
+<div style="height:20px"></div>
+</div>
+
+<h3><span class="tag">칠판 답안</span></h3>
+<div class="circ"><svg viewBox="0 0 680 250" role="img" aria-label="3비트 가중저항 DAC"><g id="dacC"></g></svg></div>
+<ol class="ans">
+<li><div class="f hide">V<sub>1</sub> = D<sub>2</sub>, V<sub>2</sub> = D<sub>1</sub>, V<sub>3</sub> = D<sub>0</sub> (0V(GND) 또는 Vcc)</div><div class="why">Vcc는 5V, 3.3V, 2.5V 등. 각 비트는 꺼짐 0V / 켜짐 Vcc.</div></li>
+<li><div class="f hide">R<sub>1</sub> = 2R, R<sub>2</sub> = 4R, R<sub>3</sub> = 8R, R<sub>f</sub> = R</div><div class="why">상위 비트일수록 작은 저항 → 큰 전류 → 큰 비중.</div></li>
+<li><div class="f hide">V<sub>o</sub> = −(R<sub>f</sub>/R<sub>1</sub>·V<sub>1</sub> + R<sub>f</sub>/R<sub>2</sub>·V<sub>2</sub> + R<sub>f</sub>/R<sub>3</sub>·V<sub>3</sub>)</div><div class="why">반전 가산증폭기 공식. 입력을 더하지만 부호가 −.</div></li>
+<li><div class="f hide">= −(R/2R·V<sub>1</sub> + R/4R·V<sub>2</sub> + R/8R·V<sub>3</sub>) = −(½V<sub>1</sub> + ¼V<sub>2</sub> + ⅛V<sub>3</sub>)</div><div class="why">R 약분.</div></li>
+<li><div class="f hide">V<sub>a</sub> = −(R/R)·V<sub>o</sub> = −V<sub>o</sub> = ½V<sub>1</sub> + ¼V<sub>2</sub> + ⅛V<sub>3</sub></div><div class="why">두 번째 오피앰프(R/R)는 −1배 → 부호를 + 로 되돌림.</div></li>
+<li><div class="f key hide">V<sub>a</sub> = ½D<sub>2</sub> + ¼D<sub>1</sub> + ⅛D<sub>0</sub></div><div class="why">V를 D로 바꿔 쓰면 끝.</div></li>
+<li><div class="hide"><table class="t"><tr><th>Digit</th><th>D<sub>2</sub></th><th>D<sub>1</sub></th><th>D<sub>0</sub></th><th>V<sub>a</sub></th></tr><tbody id="dacT"></tbody></table></div><div class="why">숫자가 1 늘 때마다 ⅛Vcc씩 계단. 7이면 ⅞Vcc (Vcc 아님!).</div></li>
+<li><div class="f key hide">분해능 = Vcc/2<sup>n</sup>: 3bit ⅛Vcc, 16bit 1/65536 Vcc</div><div class="why">한 칸 전압. 비트가 많을수록 촘촘. 3.3V, 3bit → 0.4125V. 비트 늘리면 저항 16R, 32R, 64R…(2배씩).</div></li>
+</ol>
+</section>
+
+<!-- CRAM -->
+<section id="cram">
+<h2>암기 카드 (시험 직전)</h2>
+<div class="cards">
+<div class="card"><b>1 AC</b><span class="hide">u·v·w 120° · +N −S · ①~⑥ = 30~330° · 60°×6 = 360° · 회전자 S → 고정자 N · u→v→w 시계 · 브러시 없음 · 311V</span></div>
+<div class="card"><b>2 스테퍼</b><span class="hide">1상 A→B→Ā→B̄ · 2상 AB→BĀ→ĀB̄→B̄A(토크↑) · 4선 Bi, 5선 Uni, 6선 둘 다 · 3600RPM · 200스텝 1.8°</span></div>
+<div class="card"><b>3 오피앰프</b><span class="hide">I<sub>op</sub>=0 → I<sub>1</sub>=I<sub>2</sub> · V−=V+ · V+ = R4/(R3+R4)·V2 · R1(V+−Vo) = R2(V1−V+) · Vo = (R1+R2)/R1·R4/(R3+R4)·V2 − R2/R1·V1 · 같으면 V2−V1</span></div>
+<div class="card"><b>4 DAC</b><span class="hide">2R 4R 8R, Rf=R · Vo = −(½V1+¼V2+⅛V3) · R/R 반전 · Va = ½D2+¼D1+⅛D0 · 0~⅞Vcc · 분해능 Vcc/2ⁿ</span></div>
+</div>
+</section>
+<footer>칠판 사진(AC모터, 스테퍼, 오피앰프, DAC)과 10·11주차 노트 기준. 1-2상은 칠판에 없어 참고용.</footer>
+</main>
+
+<script>
+{
+const P=(cx,cy,r,a)=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];
+const circ=['①','②','③','④','⑤','⑥','⑦','⑧'];
+const dirName=a=>{a=((Math.round(a)%360)+360)%360;return {90:'위',30:'오른쪽 위',330:'오른쪽 아래',270:'아래',210:'왼쪽 아래',150:'왼쪽 위',0:'오른쪽',180:'왼쪽',45:'오른쪽 위',315:'오른쪽 아래',225:'왼쪽 아래',135:'왼쪽 위'}[a]||a+'°'};
+function rotor(poles,phi){
+  let g='<circle cx="60" cy="60" r="50" fill="none" stroke="var(--mute)" stroke-width="1.5"/>';
+  for(const p of poles){
+    const [x,y]=P(60,60,44,p.a),[lx,ly]=P(60,60,63,p.a),[px,py]=P(60,60,32,p.a);
+    const col=p.pol==='N'?'var(--red)':p.pol==='S'?'var(--blue)':'var(--mute)';
+    g+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="2" fill="${p.pol?col:'none'}" fill-opacity="${p.pol?.22:0}" stroke="${col}" stroke-width="1.8" transform="rotate(${-p.a} ${x} ${y})"/>`;
+    const bar=p.label.includes('̄'),t=p.label.replace('̄','');
+    g+=`<text x="${lx}" y="${ly+5}" font-size="13" text-anchor="middle" font-weight="700">${t}</text>`;
+    if(bar)g+=`<line x1="${lx-4.5}" y1="${ly-7}" x2="${lx+4.5}" y2="${ly-7}" stroke="var(--ink)" stroke-width="1.4"/>`;
+    if(p.pol)g+=`<text x="${px}" y="${py+4}" font-size="11" text-anchor="middle" font-weight="800" style="fill:${col}">${p.pol}</text>`;
+  }
+  const [sx,sy]=P(60,60,11,phi),[nx,ny]=P(60,60,11,phi+180),[a1,b1]=P(60,60,20,phi+90),[a2,b2]=P(60,60,20,phi-90),[tx,ty]=P(60,60,27,phi);
+  g+=`<circle cx="60" cy="60" r="20" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="var(--ink)" stroke-width="1.4"/>`;
+    g+=`<text x="${sx}" y="${sy+4}" font-size="11" text-anchor="middle" font-weight="800" style="fill:var(--blue)">S</text><text x="${nx}" y="${ny+4}" font-size="11" text-anchor="middle" font-weight="800" style="fill:var(--red)">N</text>`;
+  return `<svg viewBox="-12 -12 144 144" aria-hidden="true">${g}</svg>`;
+}
+const autoplay=(btn,fn)=>{let id=null;btn.addEventListener('click',()=>{if(id){clearInterval(id);id=null;btn.setAttribute('aria-pressed','false');btn.textContent='자동 재생'}else{id=setInterval(fn,1100);btn.setAttribute('aria-pressed','true');btn.textContent='멈춤'}})};
+
+/* ---------- AC ---------- */
+const AC=[{n:'u',a:90,off:0},{n:'v',a:-30,off:120},{n:'w',a:210,off:240}];
+const TH=[30,90,150,210,270,330];
+const acState=th=>{const vals=AC.map(p=>Math.sin((th-p.off)*Math.PI/180));let x=0,y=0;AC.forEach((p,i)=>{x+=vals[i]*Math.cos(p.a*Math.PI/180);y+=vals[i]*Math.sin(p.a*Math.PI/180)});return{vals,phi:Math.round(Math.atan2(y,x)*180/Math.PI)}};
+const PN=v=>v>0?'<span class="n">N</span>':'<span class="s">S</span>';
+document.getElementById('acTab').innerHTML=TH.map((t,i)=>{const s=acState(t);return `<tr><td>${circ[i]}</td><td>${t}°</td>${s.vals.map(v=>`<td>${PN(v)}</td>`).join('')}<td>${dirName(s.phi)}</td></tr>`}).join('');
+let acI=0;const sine=document.getElementById('sine');
+const drawSine=()=>{
+  const W=sine.clientWidth,H=sine.clientHeight,l=8,r=16,t=26,b=22,mid=t+(H-t-b)/2,amp=(H-t-b)/2-4,X=d=>l+(W-l-r)*d/360;
+  const cols=['var(--red)','var(--ink)','var(--blue)'];
+  let g=`<rect x="${X(TH[acI])-14}" y="${t-24}" width="28" height="${H-t-b+28}" rx="6" fill="var(--hl)"/>`;
+  g+=`<line x1="${l}" y1="${mid}" x2="${W-r}" y2="${mid}" stroke="var(--mute)"/><text x="${W-r+2}" y="${mid-amp+10}" font-size="11" style="fill:var(--red)">N</text><text x="${W-r+2}" y="${mid+amp}" font-size="11" style="fill:var(--blue)">S</text>`;
+  [0,90,180,270,360].forEach(d=>{g+=`<text x="${X(d)}" y="${H-4}" font-size="11" text-anchor="middle" style="fill:var(--mute)">${d}°</text>`});
+  AC.forEach((p,i)=>{let d='';for(let k=0;k<=180;k++){const th=k*2;d+=(k?'L':'M')+X(th).toFixed(1)+' '+(mid-amp*Math.sin((th-p.off)*Math.PI/180)).toFixed(1)}g+=`<path d="${d}" fill="none" stroke="${cols[i]}" stroke-width="2.4"/>`});
+  TH.forEach((th,i)=>{g+=`<line x1="${X(th)}" y1="${t-2}" x2="${X(th)}" y2="${H-b}" stroke="var(--mute)" stroke-dasharray="3 4"/><text x="${X(th)}" y="${t-8}" font-size="15" text-anchor="middle" font-weight="${i===acI?800:500}">${circ[i]}</text>`;
+    const s=acState(th);s.vals.forEach((v,j)=>{if(i===acI)g+=`<circle cx="${X(th)}" cy="${mid-amp*v}" r="4.5" fill="${cols[j]}"/>`})});
+  [['u',90],['v',210],['w',330]].forEach(([n,d],i)=>{g+=`<text x="${X(d)+7}" y="${mid-amp+14}" font-size="13" font-weight="800" style="fill:${cols[i]}">${n}</text>`});
+  sine.innerHTML=g;
+};
+const acShow=()=>{
+  const th=TH[acI],s=acState(th);
+  document.getElementById('acRot').innerHTML=rotor(AC.map((p,j)=>({a:p.a,label:p.n,pol:s.vals[j]>0?'N':'S'})),s.phi);
+  document.getElementById('acNow').innerHTML=s.vals.map(v=>`<td>${PN(v)}</td>`).join('');
+  const Ns=AC.filter((p,j)=>s.vals[j]>0).map(p=>p.n).join('·');
+  document.getElementById('acSay').innerHTML=`<b>${circ[acI]} ${th}°</b>: 파형이 + 인 <b class="n">${Ns}</b> = N. 회전자 S가 그쪽(<b>${dirName(s.phi)}</b>)을 본다.${acI?' 앞 단계보다 시계방향 60°.':''}`;
+  drawSine();
+};
+const roSine=new ResizeObserver(drawSine);roSine.observe(sine);
+document.getElementById('acNext').addEventListener('click',()=>{acI=(acI+1)%6;acShow()});
+document.getElementById('acPrev').addEventListener('click',()=>{acI=(acI+5)%6;acShow()});
+autoplay(document.getElementById('acPlay'),()=>{acI=(acI+1)%6;acShow()});
+acShow();
+
+/* ---------- STEPPER ---------- */
+const SP=[{n:'A',a:90},{n:'B',a:0},{n:'Ā',a:270},{n:'B̄',a:180}];
+const MODES={'1':[['A'],['B'],['Ā'],['B̄']],'2':[['A','B'],['B','Ā'],['Ā','B̄'],['B̄','A']],'12':[['A'],['A','B'],['B'],['B','Ā'],['Ā'],['Ā','B̄'],['B̄'],['B̄','A']]};
+let mode='1',stI=0;const tc=document.getElementById('tchart');
+const phiOf=on=>{let x=0,y=0;on.forEach(n=>{const a=SP.find(p=>p.n===n).a*Math.PI/180;x+=Math.cos(a);y+=Math.sin(a)});return Math.round(Math.atan2(y,x)*180/Math.PI)};
+const drawT=()=>{
+  const seq=MODES[mode],steps=seq.length;
+  const W=tc.clientWidth,H=tc.clientHeight,l=30,r=6,t=26,rowH=(H-t-6)/4,cw=(W-l-r)/steps;
+  let g=`<rect x="${l+stI*cw}" y="2" width="${cw}" height="${H-4}" rx="5" fill="var(--hl)"/>`;
+  for(let k=0;k<=steps;k++)g+=`<line x1="${l+k*cw}" y1="${t-4}" x2="${l+k*cw}" y2="${H-2}" stroke="var(--line)"/>`;
+  for(let k=0;k<steps;k++)g+=`<text x="${l+(k+.5)*cw}" y="${t-8}" font-size="15" text-anchor="middle" font-weight="${k===stI?800:500}">${circ[k]}</text>`;
+  SP.forEach((p,i)=>{
+    const base=t+(i+1)*rowH-6,hi=base-rowH*.6,bar=p.n.length>1;
+    g+=`<text x="6" y="${base}" font-size="14" font-weight="800" style="fill:var(--blue)">${p.n[0]}</text>`;
+    if(bar)g+=`<line x1="6" y1="${base-13}" x2="15" y2="${base-13}" stroke="var(--blue)" stroke-width="1.6"/>`;
+    let d=`M${l} ${base}`;
+    for(let k=0;k<steps;k++){const y=seq[k].includes(p.n)?hi:base;d+=`L${l+k*cw} ${y}L${l+(k+1)*cw} ${y}`}
+    g+=`<path d="${d}" fill="none" stroke="var(--red)" stroke-width="2.4" stroke-linejoin="round"/>`;
+  });
+  tc.innerHTML=g;
+};
+const stShow=()=>{
+  const seq=MODES[mode],on=seq[stI],phi=phiOf(on);
+  document.querySelectorAll('#stTabs .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  document.getElementById('stRot').innerHTML=rotor(SP.map(p=>({a:p.a,label:p.n,pol:on.includes(p.n)?'N':''})),phi);
+  const step=mode==='12'?45:90;
+  document.getElementById('stSay').innerHTML=`<b>${circ[stI]}</b> <b class="n">${on.join(' + ')}</b> ON → N극. 회전자 S가 <b>${dirName(phi)}</b>${on.length>1?'(두 극 사이)':''}을 본다.${stI?` 시계방향 ${step}°.`:''}<br><span style="color:var(--mute);font-size:14px">${mode==='1'?'1상: 한 번에 1개, 토크 작음':mode==='2'?'2상: 한 번에 2개, 두 극이 같이 당겨 토크 큼':'1-2상: 1개·2개 번갈아 8단계, 45°씩 (칠판엔 없음)'}</span>`;
+  drawT();
+};
+const roT=new ResizeObserver(drawT);roT.observe(tc);
+document.querySelectorAll('#stTabs .btn').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;stI=0;stShow()}));
+const stStep=d=>{const n=MODES[mode].length;stI=(stI+d+n)%n;stShow()};
+document.getElementById('stNext').addEventListener('click',()=>stStep(1));
+document.getElementById('stPrev').addEventListener('click',()=>stStep(-1));
+autoplay(document.getElementById('stPlay'),()=>stStep(1));
+stShow();
+
+/* ---------- DAC widget ---------- */
+const frac=['0','⅛','²⁄₈ (¼)','⅜','⁴⁄₈ (½)','⅝','⁶⁄₈ (¾)','⅞'];
+let bits=[1,0,1];
+const dacShow=()=>{
+  const n=bits[0]*4+bits[1]*2+bits[2];
+  document.getElementById('bits').innerHTML=['D₂ ×½','D₁ ×¼','D₀ ×⅛'].map((l,i)=>`<button class="bit${bits[i]?' on':''}" data-i="${i}">${bits[i]?'Vcc':'0V'}<small>${l}</small></button>`).join('');
+  const parts=[['½',bits[0]],['¼',bits[1]],['⅛',bits[2]]].map(([f,b])=>`${f}·${b?'Vcc':'0'}`).join(' + ');
+  document.getElementById('dacSay').innerHTML=`디지털 <b>${bits.join('')}</b>₂ = <b>${n}</b> → V<sub>a</sub> = ${parts} = <b class="n">${frac[n]}${n?' Vcc':''}</b> (3.3V면 <b>${(3.3*n/8).toFixed(4)}V</b>)`;
+  document.getElementById('stairs').innerHTML=Array.from({length:8},(_,k)=>`<div class="${k===n?'cur':''}" style="height:${Math.max(4,(k/7)*100)}%"><span>${k}</span></div>`).join('');
+};
+document.getElementById('bits').addEventListener('click',e=>{const b=e.target.closest('.bit');if(!b)return;const i=+b.dataset.i;bits[i]=bits[i]?0:1;dacShow()});
+dacShow();
+document.getElementById('dacT').innerHTML=Array.from({length:8},(_,n)=>{const b=[n>>2&1,n>>1&1,n&1];return `<tr><td><b>${n}</b></td>${b.map(x=>`<td>${x?'Vcc':'0'}</td>`).join('')}<td>${frac[n]}${n?' Vcc':''}</td></tr>`}).join('');
+
+/* ---------- circuits ---------- */
+const zig=(x1,y,x2)=>{const n=6,w=(x2-x1)/n;let d=`M${x1} ${y}`;for(let i=0;i<n;i++)d+=`L${x1+w*(i+.5)} ${y+(i%2?7:-7)}`;return d+`L${x2} ${y}`};
+const zigv=(x,y1,y2)=>{const n=6,h=(y2-y1)/n;let d=`M${x} ${y1}`;for(let i=0;i<n;i++)d+=`L${x+(i%2?7:-7)} ${y1+h*(i+.5)}`;return d+`L${x} ${y2}`};
+const gnd=(x,y)=>`<path d="M${x} ${y}L${x} ${y+8}M${x-12} ${y+8}L${x+12} ${y+8}M${x-8} ${y+13}L${x+8} ${y+13}M${x-4} ${y+18}L${x+4} ${y+18}"/>`;
+const amp=(x,y,h,w)=>`<path d="M${x} ${y}L${x} ${y+h}L${x+w} ${y+h/2}Z" fill="var(--bg)"/><text x="${x+8}" y="${y+h*.25+5}" font-size="18" stroke="none">−</text><text x="${x+8}" y="${y+h*.75+6}" font-size="18" stroke="none">+</text>`;
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" font-size="15" stroke="none" ${o}>${s}</text>`;
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--ink)" stroke="none"/>`;
+const arrow=(x,y,lab,col)=>`<path d="M${x} ${y}L${x+26} ${y}M${x+18} ${y-5}L${x+26} ${y}L${x+18} ${y+5}" stroke="${col}" stroke-width="2" fill="none"/><text x="${x+2}" y="${y-8}" font-size="14" font-weight="800" stroke="none" style="fill:${col}">${lab}</text>`;
+
+const lab=(x,y,t,c='var(--red)')=>`<text x="${x}" y="${y}" font-size="12" font-weight="700" stroke="none" style="fill:${c}">${t}</text>`;
+document.getElementById('diffC').innerHTML=`<g fill="none" stroke="var(--ink)" stroke-width="1.8">
+${T(8,96,'V₁')}<path d="M36 91L100 91"/>${dot(70,91)}${lab(58,80,'V01')}<path d="${zig(100,91,170)}"/>${T(124,72,'R₁')}<path d="M170 91L270 91"/>${dot(230,91)}${lab(186,82,'V02')}
+${arrow(104,116,'I₁','var(--red)')}
+<path d="M230 91L230 36L290 36"/>${dot(250,36)}${lab(238,26,'V03')}<path d="${zig(290,36,360)}"/>${T(314,20,'R₂')}${arrow(310,66,'I₂','var(--red)')}<path d="M360 36L420 36L420 126"/>${dot(400,36)}${lab(388,26,'V04')}
+${amp(270,66,120,100)}${T(292,132,'R=∞',"font-size='13'")}${lab(240,112,'I<tspan font-size=\'9\'>op</tspan>=0','var(--mute)')}
+<path d="M370 126L470 126"/>${dot(420,126)}${T(478,131,'V<tspan baseline-shift="sub" font-size="11">o</tspan>')}
+${T(8,166,'V₂')}<path d="M36 161L100 161"/>${dot(70,161)}${lab(58,150,'V05')}<path d="${zig(100,161,170)}"/>${T(124,142,'R₃')}<path d="M170 161L270 161"/>${dot(230,161)}${lab(186,152,'V06')}${lab(246,152,'V07')}
+${arrow(104,182,'I₃','var(--blue)')}
+<path d="M230 161L230 186"/><path d="${zigv(230,186,240)}"/>${T(244,218,'R₄')}<path d="M198 196L198 222M193 214L198 222L203 214" stroke="var(--blue)" stroke-width="2"/>${lab(172,214,'I₄','var(--blue)')}<path d="M230 240L230 250"/>${dot(230,250)}${lab(240,256,'V08')}${gnd(230,252)}
+</g>`;
+document.getElementById('nonC').innerHTML=`<g fill="none" stroke="var(--ink)" stroke-width="1.8">
+${gnd(40,91)}<path d="M40 91L40 81L60 81M40 81"/><path d="M40 91L40 81"/>${dot(70,81)}${lab(60,70,'V₁=0')}<path d="M60 81L100 81"/><path d="${zig(100,81,170)}"/>${T(124,62,'R₁')}<path d="M170 81L270 81"/>${dot(230,81)}${lab(200,72,'V₂')}
+${arrow(104,106,'I₁','var(--red)')}
+<path d="M230 81L230 30L290 30"/>${dot(250,30)}${lab(240,20,'V₃')}<path d="${zig(290,30,360)}"/>${T(314,16,'R₂')}${arrow(310,60,'I₂','var(--red)')}<path d="M360 30L420 30L420 116"/>${dot(400,30)}${lab(394,20,'V₄')}
+${amp(270,56,120,100)}${lab(240,108,'I<tspan font-size=\'9\'>op</tspan>=0','var(--mute)')}
+<path d="M370 116L470 116"/>${dot(420,116)}${T(478,121,'V<tspan baseline-shift="sub" font-size="11">o</tspan>')}
+${T(150,151,'V<tspan baseline-shift="sub" font-size="11">i</tspan>')}<path d="M175 146L270 146"/>${dot(180,146)}
+</g>`;
+
+document.getElementById('dacC').innerHTML=`<g fill="none" stroke="var(--ink)" stroke-width="1.8">
+${T(4,66,'V₁=D₂')}<path d="M62 61L90 61"/><path d="${zig(90,61,150)}"/>${T(104,44,'2R')}<path d="M150 61L210 61"/>
+${T(4,111,'V₂=D₁')}<path d="M62 106L90 106"/><path d="${zig(90,106,150)}"/>${T(104,89,'4R')}<path d="M150 106L210 106"/>
+${T(4,156,'V₃=D₀')}<path d="M62 151L90 151"/><path d="${zig(90,151,150)}"/>${T(104,134,'8R')}<path d="M150 151L210 151"/>
+<path d="M210 61L210 151"/>${dot(210,106)}<path d="M210 106L240 106"/>
+<path d="M210 61L210 26L250 26"/><path d="${zig(250,26,310)}"/>${T(254,14,'Rf = R')}<path d="M310 26L360 26L360 131"/>
+${amp(240,86,90,80)}<path d="M240 156L226 156L226 180"/>${gnd(226,180)}
+<path d="M320 131L400 131"/>${dot(360,131)}${T(334,154,'V<tspan baseline-shift="sub" font-size="11">o</tspan>')}
+<path d="${zig(400,131,450)}"/>${T(418,114,'R')}<path d="M450 131L500 131"/>${dot(470,131)}
+<path d="M470 131L470 86L500 86"/><path d="${zig(500,86,560)}"/>${T(524,72,'R')}<path d="M560 86L600 86L600 156"/>
+${amp(500,111,90,80)}<path d="M500 181L486 181L486 200"/>${gnd(486,200)}
+<path d="M580 156L640 156"/>${dot(600,156)}${T(644,161,'V<tspan baseline-shift="sub" font-size="11">a</tspan>')}
+</g>`;
+
+
+
+/* ---------- quiz mode ---------- */
+const qb=document.getElementById('quizBtn');
+qb.addEventListener('click',()=>{const on=!document.body.classList.contains('quiz');document.body.classList.toggle('quiz',on);qb.setAttribute('aria-pressed',on);qb.textContent=on?'가리기 켬':'가리기';document.querySelectorAll('.hide.shown').forEach(x=>x.classList.remove('shown'))});
+document.addEventListener('click',e=>{if(!document.body.classList.contains('quiz'))return;const h=e.target.closest('.hide');if(h)h.classList.toggle('shown')});
+}
+</script>
+</body>
+</html>
