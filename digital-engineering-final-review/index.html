@@ -28,13 +28,13 @@ h3 .tag{font-size:13px;font-weight:800;color:#fff;background:var(--ink);border-r
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .bar{display:flex;gap:6px;padding:8px 0;overflow-x:auto;align-items:center}
 nav a,.btn{flex:none;font:inherit;font-weight:600;font-size:15px;min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:20px;color:var(--ink);background:var(--bg);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
-.btn.on,.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctrl .btn{min-height:48px;padding:0 18px;font-size:16px}#acNext,#stNext{background:var(--red);border-color:var(--red);color:#fff}.btn.on,.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #quizBtn{margin-left:auto;border-color:var(--red);color:var(--red)}#quizBtn[aria-pressed=true]{background:var(--red);color:#fff}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 section{padding:30px 0 22px;border-bottom:2px solid var(--ink)}
 .q{color:var(--red);font-weight:800;font-size:15px}
 .one{font-size:17px;margin:6px 0 0}
-.lab{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.lab{cursor:pointer;-webkit-tap-highlight-color:transparent;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
 .lab .row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center}
 .lab .rot svg{width:170px;height:170px;display:block}
 .say{background:var(--hl);border-radius:8px;padding:8px 12px;font-size:16px}
@@ -104,8 +104,8 @@ body.quiz .hide.shown{filter:none}
 <h2>AC모터 동작과 원리</h2>
 <p class="one">u, v, w 코일에 120°씩 늦은 교류를 흘리면 <b>N극이 u → v → w로 옮겨 다니고</b>, 가운데 자석이 그걸 쫓아 60°씩 돈다.</p>
 
-<h3><span class="tag">이해하기</span> ▶ 눌러서 돌려 보기</h3>
-<div class="lab">
+<h3><span class="tag">이해하기</span> 그림을 누르면 다음 단계</h3>
+<div class="lab" id="acLab">
 <div class="row"><div class="rot" id="acRot"></div>
 <div><table class="mini"><tr><th>u</th><th>v</th><th>w</th></tr><tr id="acNow"></tr></table><div class="say" id="acSay" style="margin-top:8px"></div></div></div>
 <svg id="sine" class="chart" role="img" aria-label="3상 사인파"></svg>
@@ -132,8 +132,8 @@ body.quiz .hide.shown{filter:none}
 <h2>스테퍼모터 1상 · 2상 제어</h2>
 <p class="one">펄스 하나에 <b>한 칸씩 딸깍</b> 도는 모터. 켜진 극이 N이 되고, 회전자 S극이 그쪽으로 끌려간다. A 위, B 오른쪽, Ā 아래, B̄ 왼쪽.</p>
 
-<h3><span class="tag">이해하기</span> 방식 고르고 ▶</h3>
-<div class="lab">
+<h3><span class="tag">이해하기</span> 방식 고르고 그림 누르기</h3>
+<div class="lab" id="stLab">
 <div class="ctrl" style="margin:0 0 10px" id="stTabs"><button class="btn" data-m="1">1상</button><button class="btn" data-m="2">2상</button><button class="btn" data-m="12">1-2상 (참고)</button></div>
 <div class="row"><div class="rot" id="stRot"></div><div class="say" id="stSay"></div></div>
 <svg id="tchart" class="tchart" role="img" aria-label="타임차트"></svg>
@@ -293,6 +293,7 @@ const acShow=()=>{
 const roSine=new ResizeObserver(drawSine);roSine.observe(sine);
 document.getElementById('acNext').addEventListener('click',()=>{acI=(acI+1)%6;acShow()});
 document.getElementById('acPrev').addEventListener('click',()=>{acI=(acI+5)%6;acShow()});
+document.getElementById('acLab').addEventListener('click',e=>{if(e.target.closest('button'))return;acI=(acI+1)%6;acShow()});
 autoplay(document.getElementById('acPlay'),()=>{acI=(acI+1)%6;acShow()});
 acShow();
 
@@ -330,6 +331,7 @@ document.querySelectorAll('#stTabs .btn').forEach(b=>b.addEventListener('click',
 const stStep=d=>{const n=MODES[mode].length;stI=(stI+d+n)%n;stShow()};
 document.getElementById('stNext').addEventListener('click',()=>stStep(1));
 document.getElementById('stPrev').addEventListener('click',()=>stStep(-1));
+document.getElementById('stLab').addEventListener('click',e=>{if(e.target.closest('button'))return;stStep(1)});
 autoplay(document.getElementById('stPlay'),()=>stStep(1));
 stShow();
 
